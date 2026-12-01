@@ -1,9 +1,10 @@
-# 개인 원본 데이터 및 백엔드·가이드 파일은 Public 저장소에서 제외
+# 개인 원본 데이터 및 백엔드·가이드·내부 규칙 파일은 Public 저장소에서 제외
 *.xlsx
 *.xls
 *.csv
 gas/
 SETUP_GUIDE.md
+GEMINI.md
 
 # OS / 에디터 임시 파일
 .DS_Store

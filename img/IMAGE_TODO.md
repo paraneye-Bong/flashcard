@@ -22,38 +22,36 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 ---
 
 ## 3. 진행 요약 (TW + ES 공용 일러스트 기준)
-* **완료**: **9장** (`white_rice`, `apple`, `menu`, `water`, `egg`, `fried_egg`, `chopsticks`, `cup`, `straw`)
-* **남은 생성 대상**: **113장** (`TW` 72장 + `ES` 신규 41장)
+* **완료**: **19장** (`white_rice`, `apple`, `menu`, `water`, `egg`, `fried_egg`, `chopsticks`, `cup`, `straw`, `waiter`, `spoon`, `bowl`, `beef_noodle_soup`, `beef_tripe_noodle`, `braised_pork_dry_noodle`, `sesame_paste_noodle`, `boiled_dumpling`, `dumpling_soup`, `beef_soup`)
+* **남은 생성 대상**: **103장** (`TW` 62장 + `ES` 신규 41장)
 * **제외 (텍스트 카드 유지)**: `TW` 동사·형용사·조리법 13개, `ES` 동사·조리·주문 표현 10개(`reservar`, `asar`, `freír`, `a la plancha`, `hervir`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`)
 
 ---
 
-## 4. 완료된 이미지 (9장)
+## 4. 완료된 이미지 (19장)
 - [x] `tw_0001` | `apple.jpg` | 蘋果 (사과) *(TW·ES 공용)*
 - [x] `tw_0002` | `egg.jpg` | 雞蛋 (달걀) *(TW·ES 공용)*
 - [x] `tw_0003` | `fried_egg.jpg` | 荷包蛋 (달걀 프라이) *(TW·ES 공용)*
 - [x] `tw_0004` | `menu.jpg` | 菜單 (메뉴판) *(TW·ES 공용)*
+- [x] `tw_0006` | `waiter.jpg` | 服務生 (종업원) *(TW·ES 공용)*
 - [x] `tw_0007` | `white_rice.jpg` | 白飯 (쌀밥) *(TW·ES 공용)*
 - [x] `tw_0008` | `water.jpg` | 水 (물) *(TW·ES 공용)*
 - [x] `tw_0009` | `chopsticks.jpg` | 筷子 (젓가락)
+- [x] `tw_0013` | `beef_noodle_soup.jpg` | 牛肉麵 (우육면)
+- [x] `tw_0014` | `beef_tripe_noodle.jpg` | 牛雜麵 (우잡면)
+- [x] `tw_0015` | `braised_pork_dry_noodle.jpg` | 魯肉乾麵 (루로우면)
+- [x] `tw_0016` | `sesame_paste_noodle.jpg` | 麻醬麵 (마장면)
+- [x] `tw_0017` | `boiled_dumpling.jpg` | 水餃 (물만두)
+- [x] `tw_0018` | `dumpling_soup.jpg` | 湯餃 (만두탕/탕교)
+- [x] `tw_0019` | `beef_soup.jpg` | 牛肉湯 (우육탕)
+- [x] `tw_0042` | `spoon.jpg` | 湯匙 (숟가락) *(TW·ES 공용)*
+- [x] `tw_0043` | `bowl.jpg` | 碗 (밥공기/그릇)
 - [x] `tw_0044` | `cup.jpg` | 杯子 (컵)
 - [x] `tw_0045` | `straw.jpg` | 吸管 (빨대)
 
 ---
 
-## 5. 남은 생성 체크리스트 (113장)
-
-### 다음 이어갈 묶음 (1차 잔여 3장 + 2차 7장 = 10장)
-- [ ] `tw_0006` | `waiter` | 服務生 (종업원) — 앞치마를 두르고 쟁반(찻주전자·접시)을 든 친근한 젊은 식당 직원, 하단 20% 어두운 나무 카운터 여백
-- [ ] `tw_0042` | `spoon` | 湯匙 (숟가락) — 흰 도자기 중식 국물 숟가락과 스테인리스 숟가락이 리넨 냅킨 위에 놓인 구도
-- [ ] `tw_0043` | `bowl` | 碗 (밥공기/그릇) — 도자기 유약 무늬가 예쁜 빈 밥공기 한 그릇
-- [ ] `tw_0013` | `beef_noodle_soup` | 牛肉麵 (우육면) — 진한 홍샤오 국물, 큼직한 소고기 덩어리, 청경채, 파가 올라간 김 나는 대만 우육면
-- [ ] `tw_0014` | `beef_tripe_noodle` | 牛雜麵 (우잡면) — 소 양·힘줄·내장이 푸짐하게 올라간 진한 대만식 우잡면
-- [ ] `tw_0015` | `braised_pork_dry_noodle` | 魯肉乾麵 (루로우면) — 윤기 도는 간장 돼지고기 조림과 파를 얹은 국물 없는 대만 비빔면
-- [ ] `tw_0016` | `sesame_paste_noodle` | 麻醬麵 (마장면) — 고소한 크리미 참깨 소스와 채 썬 오이·파가 올라간 비빔면
-- [ ] `tw_0017` | `boiled_dumpling` | 水餃 (물만두) — 통통하고 반짝이는 삶은 물만두들이 접시에 담기고 작은 간장 종지가 곁들여진 구도
-- [ ] `tw_0018` | `dumpling_soup` | 湯餃 (만두탕/탕교) — 맑고 따뜻한 육수 속에 물만두와 청경채·파가 떠 있는 그릇
-- [ ] `tw_0019` | `beef_soup` | 牛肉湯 (우육탕) — 면 없이 맑고 깊은 육수에 얇게 썬 분홍빛/부드러운 소고기와 생강채가 담긴 대만 남부식 우육탕
+## 5. 남은 생성 체크리스트 (103장)
 
 ### 배치 3 (10장 — 국물·면·식재료)
 - [ ] `tw_0020` | `beef_tripe_soup` | 牛雜湯 (우잡탕) — 소 내장과 생강채·파가 듬뿍 들어간 맑은 대만식 우잡탕
