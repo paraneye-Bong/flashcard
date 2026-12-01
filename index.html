@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#faf8f5">
-  <title>플래시카드 V3.0.3</title>
+  <title>플래시카드 V3.0.4</title>
   <style>
     :root {
       --bg-page: #faf8f5;
@@ -599,8 +599,21 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 12.5px;
-      color: var(--text-sub);
+      font-size: 13.5px;
+      color: var(--text-main);
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    #example-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    #example-text.is-cjk {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
       line-height: 1.4;
     }
 
@@ -627,7 +640,7 @@
     }
 
     .example-ko-text {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-main);
       transition: filter 0.22s ease, opacity 0.22s ease;
@@ -1313,7 +1326,7 @@
   <!-- PIN 잠금 / 초기 연결 화면 -->
   <div id="auth-overlay" class="auth-overlay">
     <div class="auth-card">
-      <span class="auth-badge">Flashcard V3.0.3</span>
+      <span class="auth-badge">Flashcard V3.0.4</span>
       <div>
         <div class="auth-title">내 단어장 잠금 해제</div>
         <div class="auth-desc">처음 1회만 연결 정보와 PIN을 입력하면 이 기기에 안전하게 기억됩니다.</div>
@@ -1546,7 +1559,7 @@
         </div>
       </div>
 
-      <div>
+      <div id="type-filter-section">
         <div class="sheet-section-title">카드 유형</div>
         <div class="chip-grid" id="type-chips">
           <button type="button" class="choice-chip" data-type="ALL">전체</button>
@@ -1580,7 +1593,7 @@
   <div id="settings-modal" class="modal-backdrop centered">
     <div class="modal-sheet">
       <div class="modal-header">
-        <span class="modal-title">설정 · Flashcard V3.0.3</span>
+        <span class="modal-title">설정 · Flashcard V3.0.4</span>
         <button type="button" class="modal-close-btn" data-close="settings-modal">✕</button>
       </div>
 
@@ -1604,9 +1617,9 @@
 
   <script>
     /* =========================================================================
-       Flashcard V3.0.3 — 통합 다국어·경량 SRS·PIN 인증 플래시카드
+       Flashcard V3.0.4 — 통합 다국어·경량 SRS·PIN 인증 플래시카드
        ========================================================================= */
-    const APP_VERSION = "3.0.3";
+    const APP_VERSION = "3.0.4";
     // GAS 웹앱 배포 후 URL을 여기에 넣어두면 새 기기에서 PIN만 입력하면 됩니다.
     // 비워두면 첫 접속 화면에서 URL + PIN을 함께 입력받아 기기에 저장합니다.
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzF1Oe5lEoo-sLksVfMD7kvj6ChcGeZHAxcD6ie0KIHIGtv23tcHOKCuGR6QagpPopU/exec";
@@ -1834,6 +1847,12 @@
       return cfg.ttsLang || "zh-TW";
     }
 
+    function isCjkLang(cfg) {
+      const code = String((cfg && cfg.langCode) || "").toUpperCase();
+      const tts = String((cfg && cfg.ttsLang) || "").toLowerCase();
+      return ["TW", "CN", "JP", "HK"].includes(code) || tts.startsWith("zh") || tts.startsWith("ja");
+    }
+
     function applyTheme(cfg) {
       const root = document.documentElement;
       const accent = cfg.accentColor || "#0284c7";
@@ -1845,6 +1864,7 @@
 
       langBtnCode.textContent = cfg.langCode;
       document.title = `${cfg.label} 플래시카드 V${APP_VERSION}`;
+      exampleText.classList.toggle("is-cjk", isCjkLang(cfg));
 
       const term = cfg.wordTerm || "단어";
       $("qmode-word-meaning").textContent = `🔤 ${term}→뜻`;
@@ -2334,7 +2354,14 @@
       }
     }
 
+    function hasSentenceCards() {
+      return allCards.some(c => (c.type || "word") === "sentence");
+    }
+
     function updateScopeSummary() {
+      if (!hasSentenceCards() && filterType !== "ALL") {
+        filterType = "ALL";
+      }
       const pool = getFilteredPool();
       const statusMap = { due: "오늘 복습", new: "새 단어", weak: "취약 단어", all: "전체" };
       const typeMap = { ALL: "", word: " · 단어", sentence: " · 문장" };
@@ -2871,7 +2898,13 @@
     }
 
     function openFilterModal() {
-      draftFilter = { status: filterStatus, type: filterType, category: filterCategory };
+      const showTypes = hasSentenceCards();
+      $("type-filter-section").style.display = showTypes ? "block" : "none";
+      draftFilter = {
+        status: filterStatus,
+        type: showTypes ? filterType : "ALL",
+        category: filterCategory
+      };
 
       const syncDraftUI = () => {
         document.querySelectorAll("#status-chips .choice-chip").forEach(b => b.classList.toggle("active", b.dataset.status === draftFilter.status));
