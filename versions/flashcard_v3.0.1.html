@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#faf8f5">
+  <title>플래시카드 V3.0.1</title>
+  <style>
+    :root {
+      --bg-page: #faf8f5;
+      --surface: #ffffff;
+      --surface-soft: #f5f3ef;
+      --border: #e5e0d8;
+      --border-strong: #d4cdc2;
+      --text-main: #18181b;
+      --text-sub: #52525b;
+      --text-muted: #8a867e;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-glow: rgba(2, 132, 199, 0.14);
+      --accent-shadow: rgba(2, 132, 199, 0.28);
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #14532d;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+      --radius-card: 22px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--accent-glow) 0%, transparent 46%),
+        radial-gradient(circle at 90% 88%, var(--accent-glow) 0%, transparent 48%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 14px;
+      transition: background-image 0.3s ease;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= 1단 헤더 ================= */
+    .header-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-pill-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.2s, transform 0.1s;
+      touch-action: manipulation;
+    }
+
+    .lang-pill-btn:active { transform: scale(0.95); }
+    .lang-pill-btn .caret { font-size: 9px; color: var(--text-muted); }
+    .lang-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .segment {
+      display: inline-flex;
+      background: #eae6df;
+      padding: 2px;
+      border-radius: 14px;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 11px;
+      cursor: pointer;
+      color: var(--text-sub);
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 4px var(--accent-shadow);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: background 0.15s, transform 0.1s;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.92); background: var(--surface-soft); }
+
+    .counter-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================= 2단 탐색·필터 바 ================= */
+    .filter-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scope-trigger-btn {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      touch-action: manipulation;
+    }
+
+    .scope-trigger-btn:active { background: var(--surface-soft); }
+
+    .scope-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .scope-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .scope-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .scope-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ================= 중앙 3:4 카드 씬 ================= */
+    .card-scene {
+      width: 100%;
+      height: 492px;
+      max-height: 67vh;
+      perspective: 1100px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: var(--radius-card);
+    }
+
+    .card.is-flipped { transform: rotateY(180deg); }
+    .card.no-transition { transition: none !important; }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-card);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(229, 224, 216, 0.9);
+      box-shadow: 0 12px 28px -8px rgba(24, 24, 27, 0.10), 0 4px 10px -4px rgba(24, 24, 27, 0.05);
+    }
+
+    /* ----- 카드 앞면: 그림 모드 + 한글 오버레이 ----- */
+    .card-front {
+      transform: rotateY(0deg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .front-image-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .front-image-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 독립된 한글 뜻 오버레이 레이어 (추후 ON/OFF 토글 대비) */
+    .front-meaning-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 46px 20px 20px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.42) 55%, transparent 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .front-meaning-overlay.is-hidden {
+      display: none;
+    }
+
+    .overlay-meaning-text {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      word-break: keep-all;
+    }
+
+    .overlay-grammar-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ----- 카드 앞면: 정식 텍스트/문장 카드 모드 ----- */
+    .front-text-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 56px 24px 36px;
+      background:
+        radial-gradient(circle at 85% 15%, var(--accent-soft) 0%, transparent 55%),
+        linear-gradient(160deg, #ffffff 0%, #f7f4ee 100%);
+      gap: 12px;
+    }
+
+    .front-type-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .front-text-meaning {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+      letter-spacing: -0.5px;
+      word-break: keep-all;
+    }
+
+    .front-text-meaning.is-long { font-size: 22px; }
+
+    .front-text-hint {
+      position: absolute;
+      bottom: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* 앞면 상단 뱃지 */
+    .front-category-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(24, 24, 27, 0.68);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      backdrop-filter: blur(6px);
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      z-index: 10;
+      display: none;
+    }
+
+    .front-level-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(24, 24, 27, 0.68);
+      color: #facc15;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      display: none;
+      line-height: 1.1;
+    }
+
+    /* ----- 카드 뒷면 ----- */
+    .card-back {
+      transform: rotateY(180deg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: default;
+    }
+
+    .proficiency-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0ece4;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .prof-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .prof-buttons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .prof-btn {
+      flex: 1;
+      max-width: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 0;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .prof-btn.active-1 { background: #8b5cf6; color: #fff; border-color: #8b5cf6; }
+    .prof-btn.active-2 { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .prof-btn.active-3 { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .prof-btn.active-4 { background: #0d9488; color: #fff; border-color: #0d9488; }
+    .prof-btn.active-5 { background: #eab308; color: #18181b; border-color: #eab308; font-weight: 800; }
+
+    .reset-level-btn {
+      width: 30px;
+      height: 30px;
+      background: transparent;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .reset-level-btn:active { background: var(--surface-soft); color: var(--text-main); }
+
+    /* 단어/발음/예문 중앙 섹션 */
+    .word-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+
+    .back-meaning-mini {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .word-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .word-text {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+      text-align: center;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .word-text.len-md { font-size: 26px; }
+    .word-text.len-lg { font-size: 20px; letter-spacing: 0; }
+
+    .tts-btn {
+      background: var(--accent-soft);
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .tts-btn:active { transform: scale(0.9); }
+    .tts-btn svg { width: 19px; height: 19px; fill: var(--accent); }
+
+    .reading-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .reading-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: filter 0.22s ease, opacity 0.22s ease;
+    }
+
+    .reading-text.is-blurred { filter: blur(6px); opacity: 0.42; }
+    .reading-hint { font-size: 11px; color: var(--text-muted); }
+
+    .meta-info-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .grammar-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .next-review-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .example-box {
+      width: 100%;
+      background: var(--surface-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    .example-tts-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .example-tts-btn svg { width: 13px; height: 13px; fill: var(--accent); }
+
+    /* 메모 영역 */
+    .memo-section {
+      width: 100%;
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .memo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      min-height: 24px;
+    }
+
+    .memo-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .save-status { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+    .speech-rate-group { display: flex; align-items: center; gap: 4px; }
+
+    .rate-btn {
+      background: var(--surface);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 24px;
+      touch-action: manipulation;
+    }
+
+    .rate-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .memo-input {
+      width: 100%;
+      height: 82px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      background: var(--surface);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .memo-input:focus { border-color: var(--accent); }
+
+    /* ================= 퀴즈 컨테이너 ================= */
+    .quiz-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      border: 1px solid rgba(229, 224, 216, 0.9);
+      box-shadow: 0 12px 28px -8px rgba(24, 24, 27, 0.10);
+      padding: 18px 16px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      cursor: default;
+    }
+
+    .quiz-intro-view, .quiz-result-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .quiz-intro-title { font-size: 17px; font-weight: 800; color: var(--text-main); }
+    .quiz-intro-sub { font-size: 12px; color: var(--text-sub); margin-top: 4px; line-height: 1.45; }
+
+    .quiz-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .quiz-mode-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+      touch-action: manipulation;
+    }
+
+    .quiz-mode-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    .quiz-mode-card:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .primary-cta {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px var(--accent-shadow);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .primary-cta:active { transform: scale(0.98); }
+    .primary-cta:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .secondary-cta {
+      width: 100%;
+      padding: 12px;
+      background: #eae6df;
+      color: var(--text-main);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quiz-play-view {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .quiz-question-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      min-height: 112px;
+      overflow-y: auto;
+    }
+
+    .quiz-q-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+    }
+
+    .quiz-q-word { font-size: 30px; font-weight: 800; color: var(--text-main); line-height: 1.3; word-break: break-word; }
+    .quiz-q-word.len-md { font-size: 22px; }
+    .quiz-q-word.len-lg { font-size: 18px; }
+    .quiz-q-meaning { font-size: 21px; font-weight: 700; color: var(--text-main); line-height: 1.35; word-break: keep-all; }
+
+    .quiz-speaker-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-shadow);
+    }
+
+    .quiz-speaker-btn:active { transform: scale(0.92); }
+    .quiz-speaker-btn svg { width: 28px; height: 28px; fill: #ffffff; }
+    .quiz-speaker-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; font-weight: 600; }
+
+    .quiz-options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      padding: 10px 13px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      line-height: 1.35;
+      word-break: keep-all;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--success-bg) !important;
+      border-color: var(--success-border) !important;
+      color: var(--success-text) !important;
+      font-weight: 800;
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger-border) !important;
+      color: var(--danger-text) !important;
+      font-weight: 700;
+    }
+
+    @keyframes pulseCorrect {
+      0%, 100% { border-color: var(--accent); background: var(--accent-soft); }
+      50% { border-color: var(--border-strong); background: var(--surface); }
+    }
+
+    .quiz-opt-btn.target-correct {
+      border: 2px solid var(--accent) !important;
+      color: var(--accent) !important;
+      font-weight: 800;
+      animation: pulseCorrect 0.55s ease-in-out infinite;
+    }
+
+    .result-summary-box {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-score-main { font-size: 19px; font-weight: 800; color: var(--text-main); }
+    .result-badge-row { display: flex; gap: 8px; }
+    .res-badge { font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: var(--radius-pill); }
+    .res-badge.correct { background: var(--success-bg); color: var(--success-text); }
+    .res-badge.wrong { background: var(--danger-bg); color: var(--danger-text); }
+    .result-actions-group { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+    /* ================= 하단 네비게이션 ================= */
+    .nav-buttons {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .nav-btn:active { transform: scale(0.98); }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    .btn-prev { flex: 1; background: #eae6df; color: var(--text-main); }
+    .btn-next { flex: 1; background: var(--accent); color: #ffffff; box-shadow: 0 2px 8px var(--accent-shadow); }
+    .btn-home {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .pc-shortcut-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* ================= 모달 / 바텀시트 공통 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 150;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.centered { align-items: center; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 390px;
+      max-height: 82vh;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--text-main); }
+
+    .modal-close-btn {
+      background: var(--surface-soft);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 15px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .sheet-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .lang-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lang-option-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .lang-option-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* 검색 모달 */
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+
+    .search-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .search-item:hover { border-color: var(--accent); }
+    .search-item-word { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .search-item-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+    .search-item-lvl { font-size: 11px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+
+    /* PIN 인증 & 초기 설정 오버레이 */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-page);
+      z-index: 220;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .auth-overlay.open { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 16px 36px rgba(24, 24, 27, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .auth-title { font-size: 20px; font-weight: 800; color: var(--text-main); }
+    .auth-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+    .field-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text-main);
+    }
+    .field-input:focus { border-color: var(--accent); }
+
+    .auth-error {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .demo-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* 로딩 & 토스트 */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(250, 248, 245, 0.94);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      z-index: 210;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .loading-overlay.open { display: flex; }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(24, 24, 27, 0.9);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 300;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .setting-select {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-main);
+    }
+
+    @media (max-width: 600px) {
+      body { align-items: flex-start; padding-top: 10px; }
+      .pc-shortcut-hint { display: none; }
+    }
+
+    @media (max-height: 650px) {
+      .app-container { gap: 6px; }
+      .card-scene { height: 325px; }
+      .card-back { padding: 10px 12px; gap: 4px; }
+      .word-text { font-size: 24px; }
+      .memo-input { height: 48px; font-size: 12px; }
+      .nav-btn { padding: 9px; }
+      .btn-home { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <span id="loading-text">단어장을 불러오는 중...</span>
+  </div>
+
+  <!-- PIN 잠금 / 초기 연결 화면 -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <span class="auth-badge">Flashcard V3.0.1</span>
+      <div>
+        <div class="auth-title">내 단어장 잠금 해제</div>
+        <div class="auth-desc">처음 1회만 연결 정보와 PIN을 입력하면 이 기기에 안전하게 기억됩니다.</div>
+      </div>
+
+      <div class="field-group" id="gas-url-field">
+        <label class="field-label" for="auth-gas-url">GAS 웹 앱 URL (/exec)</label>
+        <input type="url" id="auth-gas-url" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="auth-pin-input">비밀번호 (PIN)</label>
+        <input type="password" id="auth-pin-input" class="field-input" placeholder="설정한 PIN 입력" autocomplete="current-password">
+      </div>
+
+      <div id="auth-error" class="auth-error"></div>
+
+      <button type="button" id="auth-submit-btn" class="primary-cta">연결 및 잠금 해제</button>
+      <button type="button" id="auth-demo-btn" class="demo-link-btn">GAS 연결 전 샘플 데이터로 미리보기</button>
+    </div>
+  </div>
+
+  <!-- 메인 앱 -->
+  <div class="app-container" id="app-root">
+    <!-- 1단 헤더 -->
+    <div class="header-bar">
+      <div class="header-left">
+        <button type="button" id="lang-btn" class="lang-pill-btn" title="언어 변경">
+          <span class="lang-pill-dot"></span>
+          <span id="lang-btn-code">TW</span>
+          <span class="caret">▼</span>
+        </button>
+
+        <div class="segment" id="mode-segment">
+          <button type="button" class="seg-btn active" data-mode="card">카드</button>
+          <button type="button" class="seg-btn" data-mode="quiz">퀴즈</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="segment" id="face-segment">
+          <button type="button" class="seg-btn active" data-face="front" title="앞면(그림/뜻) 우선">🖼️</button>
+          <button type="button" class="seg-btn" data-face="back" title="뒷면(원어) 우선">🔤</button>
+        </div>
+        <button type="button" id="new-session-btn" class="icon-btn" title="새 15장 세션 뽑기">🔄</button>
+        <span id="counter-text" class="counter-text">0 / 0</span>
+      </div>
+    </div>
+
+    <!-- 2단 탐색/필터 바 -->
+    <div class="filter-bar" id="filter-bar">
+      <button type="button" id="scope-trigger-btn" class="scope-trigger-btn">
+        <span class="scope-label-wrap">
+          <span class="scope-dot"></span>
+          <span id="scope-summary-text" class="scope-text">전체 · 오늘 복습</span>
+        </span>
+        <span id="scope-pool-count" class="scope-count">0개</span>
+      </button>
+      <button type="button" id="search-btn" class="icon-btn" title="단어 검색">🔍</button>
+      <button type="button" id="settings-btn" class="icon-btn" title="설정 및 잠금">⚙️</button>
+    </div>
+
+    <!-- 중앙 3:4 카드 / 퀴즈 씬 -->
+    <div class="card-scene" id="card-scene">
+      <div class="card" id="card">
+        <!-- 카드 앞면 -->
+        <div class="card-face card-front">
+          <!-- 그림 카드 레이어 -->
+          <div class="front-image-layer" id="front-image-layer">
+            <img id="card-image" src="" alt="단어 이미지">
+            <div class="front-meaning-overlay" id="front-meaning-overlay">
+              <div class="overlay-meaning-text" id="overlay-meaning-text"></div>
+              <div class="overlay-grammar-sub" id="overlay-grammar-sub"></div>
+            </div>
+          </div>
+
+          <!-- 정식 텍스트/문장 카드 레이어 (이미지 없는 단어 또는 이미지 미등록 시) -->
+          <div class="front-text-card" id="front-text-card">
+            <span class="front-type-pill" id="front-type-pill">단어</span>
+            <div class="front-text-meaning" id="front-text-meaning">한글 뜻</div>
+            <div class="front-text-hint">탭해서 원어 확인</div>
+          </div>
+
+          <div class="front-category-badge" id="front-cat-badge"></div>
+          <div class="front-level-badge" id="front-level-badge"></div>
+        </div>
+
+        <!-- 카드 뒷면 -->
+        <div class="card-face card-back">
+          <div class="proficiency-bar" id="proficiency-bar">
+            <span class="prof-label">숙련도</span>
+            <div class="prof-buttons">
+              <button type="button" class="prof-btn" data-level="1">1</button>
+              <button type="button" class="prof-btn" data-level="2">2</button>
+              <button type="button" class="prof-btn" data-level="3">3</button>
+              <button type="button" class="prof-btn" data-level="4">4</button>
+              <button type="button" class="prof-btn" data-level="5">5</button>
+              <button type="button" class="reset-level-btn" id="reset-level-btn" title="숙련도 초기화">↺</button>
+            </div>
+          </div>
+
+          <div class="word-section">
+            <div class="back-meaning-mini" id="back-meaning-mini"></div>
+
+            <div class="word-row">
+              <div class="word-text" id="card-word">단어</div>
+              <button type="button" class="tts-btn" id="tts-btn" title="발음 듣기 (S)">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="reading-box" id="reading-box">
+              <span class="reading-text" id="card-reading"></span>
+              <span class="reading-hint" id="reading-hint">탭해서 보기</span>
+            </div>
+
+            <div class="meta-info-row" id="meta-info-row">
+              <span class="grammar-tag" id="back-grammar-tag" style="display:none;"></span>
+              <span class="next-review-tag" id="back-review-tag" style="display:none;"></span>
+            </div>
+
+            <div class="example-box" id="example-box" style="display:none;">
+              <span id="example-text"></span>
+              <button type="button" class="example-tts-btn" id="example-tts-btn" title="예문 발음 듣기">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="memo-section" id="memo-section">
+            <div class="memo-header">
+              <div class="memo-title-group">
+                <label for="memo-input">내 메모</label>
+                <span class="save-status" id="save-status"></span>
+              </div>
+              <div class="speech-rate-group" id="speech-rate-group">
+                <button type="button" class="rate-btn active" data-rate="0.8">0.8x</button>
+                <button type="button" class="rate-btn" data-rate="1.0">1.0x</button>
+              </div>
+            </div>
+            <textarea id="memo-input" class="memo-input" placeholder="발음 팁, 예문, 메모를 적어보세요..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 퀴즈 섹션 -->
+      <div class="quiz-container" id="quiz-container">
+        <div class="quiz-intro-view" id="quiz-intro-view">
+          <div>
+            <div class="quiz-intro-title">어떤 방식으로 풀어볼까요?</div>
+            <div class="quiz-intro-sub" id="quiz-intro-sub"></div>
+          </div>
+          <div class="quiz-mode-grid">
+            <button type="button" class="quiz-mode-card" id="qmode-word-meaning" data-qmode="word-meaning">🔤 원어→뜻</button>
+            <button type="button" class="quiz-mode-card" id="qmode-meaning-word" data-qmode="meaning-word">💡 뜻→원어</button>
+            <button type="button" class="quiz-mode-card" id="qmode-audio-meaning" data-qmode="audio-meaning">🔊 발음→뜻</button>
+            <button type="button" class="quiz-mode-card" id="qmode-mix" data-qmode="mix">🎲 랜덤 믹스</button>
+          </div>
+          <button type="button" id="quiz-start-btn" class="primary-cta">퀴즈 시작하기</button>
+        </div>
+
+        <div class="quiz-play-view" id="quiz-play-view">
+          <div class="quiz-question-box">
+            <span class="quiz-q-badge" id="quiz-q-badge"></span>
+            <div id="quiz-q-content"></div>
+          </div>
+          <div class="quiz-options-group" id="quiz-options-group"></div>
+        </div>
+
+        <div class="quiz-result-view" id="quiz-result-view">
+          <div class="result-summary-box">
+            <div class="result-score-main" id="result-score-main"></div>
+            <div class="result-badge-row">
+              <span class="res-badge correct" id="res-badge-correct"></span>
+              <span class="res-badge wrong" id="res-badge-wrong"></span>
+            </div>
+          </div>
+          <div class="result-actions-group">
+            <button type="button" id="res-retry-btn" class="primary-cta"></button>
+            <button type="button" id="res-back-btn" class="secondary-cta">단어장으로 돌아가기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <div class="nav-buttons" id="nav-buttons">
+      <button type="button" class="nav-btn btn-prev" id="prev-btn">이전 카드</button>
+      <button type="button" class="nav-btn btn-home" id="home-btn" title="첫 카드 (Home)">🏠</button>
+      <button type="button" class="nav-btn btn-next" id="next-btn">다음 카드</button>
+    </div>
+
+    <div class="pc-shortcut-hint">PC 단축키: Space 뒤집기 · ←/→ 이동 · S 발음 · 1~5 숙련도</div>
+  </div>
+
+  <!-- 언어 선택 모달 -->
+  <div id="lang-modal" class="modal-backdrop centered">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">학습 언어 선택</span>
+        <button type="button" class="modal-close-btn" data-close="lang-modal">✕</button>
+      </div>
+      <div class="lang-list" id="lang-list"></div>
+    </div>
+  </div>
+
+  <!-- 학습 범위 필터 바텀시트 -->
+  <div id="filter-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">학습 범위 선택</span>
+        <button type="button" class="modal-close-btn" data-close="filter-modal">✕</button>
+      </div>
+
+      <div>
+        <div class="sheet-section-title">학습 상태 (SRS)</div>
+        <div class="chip-grid" id="status-chips">
+          <button type="button" class="choice-chip" data-status="due">오늘 복습 우선</button>
+          <button type="button" class="choice-chip" data-status="new">새 단어 (Lv.0)</button>
+          <button type="button" class="choice-chip" data-status="weak">취약 단어 (Lv.1~2)</button>
+          <button type="button" class="choice-chip" data-status="all">전체 보기</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sheet-section-title">카드 유형</div>
+        <div class="chip-grid" id="type-chips">
+          <button type="button" class="choice-chip" data-type="ALL">전체</button>
+          <button type="button" class="choice-chip" data-type="word">단어</button>
+          <button type="button" class="choice-chip" data-type="sentence">문장</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sheet-section-title">주제 (카테고리)</div>
+        <div class="chip-grid" id="category-chips"></div>
+      </div>
+
+      <button type="button" id="apply-filter-btn" class="primary-cta">적용하기</button>
+    </div>
+  </div>
+
+  <!-- 빠른 검색 모달 -->
+  <div id="search-modal" class="modal-backdrop centered">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">단어 빠른 검색</span>
+        <button type="button" class="modal-close-btn" data-close="search-modal">✕</button>
+      </div>
+      <input type="search" id="search-input" class="search-input" placeholder="원어, 발음, 한글 뜻, 메모 검색...">
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- 설정 모달 -->
+  <div id="settings-modal" class="modal-backdrop centered">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">설정 · Flashcard V3.0.1</span>
+        <button type="button" class="modal-close-btn" data-close="settings-modal">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <span>현재 감지된 TTS 음성</span>
+        <span id="tts-voice-info" style="font-size:11px; color:var(--accent); text-align:right;">확인 중...</span>
+      </div>
+
+      <div class="setting-row" id="es-accent-row" style="display:none;">
+        <span>스페인어 발음 억양</span>
+        <select id="es-accent-select" class="setting-select">
+          <option value="es-ES">스페인 (es-ES)</option>
+          <option value="es-MX">중남미/멕시코 (es-MX)</option>
+        </select>
+      </div>
+
+      <button type="button" id="sync-now-btn" class="secondary-cta">시트에서 최신 데이터 새로고침</button>
+      <button type="button" id="reset-auth-btn" class="secondary-cta" style="color:var(--danger-text); background:var(--danger-bg);">연결 정보 / PIN 재설정</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       Flashcard V3.0.1 — 통합 다국어·경량 SRS·PIN 인증 플래시카드
+       ========================================================================= */
+    const APP_VERSION = "3.0.1";
+    // GAS 웹앱 배포 후 URL을 여기에 넣어두면 새 기기에서 PIN만 입력하면 됩니다.
+    // 비워두면 첫 접속 화면에서 URL + PIN을 함께 입력받아 기기에 저장합니다.
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzF1Oe5lEoo-sLksVfMD7kvj6ChcGeZHAxcD6ie0KIHIGtv23tcHOKCuGR6QagpPopU/exec";
+
+    // 루트(index.html)와 versions/ 폴더 어디에서 열어도 img/ 폴더를 자동 탐색
+    const IMG_BASE = location.pathname.includes("/versions/") ? "../img/" : "./img/";
+    const IMG_EXTS = ["jpg", "webp", "png"];
+
+    const STORAGE_KEYS = {
+      gasUrl: "FC_V3_GAS_URL",
+      pin: "FC_V3_PIN",
+      lastLang: "FC_V3_LAST_LANG",
+      config: "FC_V3_CONFIG",
+      esAccent: "FC_V3_ES_ACCENT",
+      cardsPrefix: "FC_V3_CARDS_",
+      prefsPrefix: "FC_V3_PREFS_"
+    };
+
+    // 경량 SRS 복습 주기 (일)
+    const SRS_INTERVAL_DAYS = { 0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
+
+    // 추후 확장(V3.1+ 퀴즈 문제 수 선택) 대비 설정 변수
+    const SESSION_SIZE = 15;
+    let quizQuestionCount = 15;
+    let showFrontMeaningOverlay = true; // 추후 오버레이 ON/OFF 토글 대비
+
+    // 기본 샘플 데이터 (GAS 연결 전 PC/모바일 미리보기용)
+    const DEMO_CONFIG = [
+      { langCode: "TW", label: "대만 중국어", flag: "🇹🇼", ttsLang: "zh-TW", accentColor: "#0284c7", accentSoft: "#e0f2fe", wordTerm: "한자", readingLabel: "병음", useReadingBlur: true, enabled: true },
+      { langCode: "ES", label: "스페인어", flag: "🇪🇸", ttsLang: "es-ES", accentColor: "#d9532f", accentSoft: "#ffedd5", wordTerm: "스페인어", readingLabel: "발음 팁", useReadingBlur: false, enabled: true }
+    ];
+
+    const DEMO_CARDS = {
+      TW: [
+        { id: "tw_0001", type: "word", word: "白飯", reading: "báifàn", meaning: "쌀밥", grammar: "명사", example: "我要一碗白飯。", category: "요리, 주문", imageKey: "white_rice", level: 0, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "공기밥 주문할 때 자주 쓰는 표현" },
+        { id: "tw_0002", type: "word", word: "點菜", reading: "diǎncài", meaning: "주문하다", grammar: "동사", example: "請問可以點菜嗎？", category: "주문", imageKey: "", level: 1, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "이미지 없는 동사 텍스트 카드 예시" },
+        { id: "tw_0003", type: "word", word: "牛肉麵", reading: "niúròumiàn", meaning: "우육면", grammar: "명사", example: "一碗紅燒牛肉麵。", category: "요리", imageKey: "beef_noodle_soup", level: 2, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "대만 대표 면 요리" },
+        { id: "tw_0004", type: "sentence", word: "不好意思，我要結帳。", reading: "bù hǎoyìsi, wǒ yào jiézhàng", meaning: "실례합니다, 계산할게요.", grammar: "식당 회화 문장", example: "", category: "주문, 회화", imageKey: "", level: 0, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "문장 카드 폰트 자동 축소 테스트" }
+      ],
+      ES: [
+        { id: "es_0001", type: "word", word: "el arroz", reading: "", meaning: "쌀밥", grammar: "남성명사 (m.)", example: "Quiero un poco de arroz.", category: "요리", imageKey: "white_rice", level: 0, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "TW와 공용 이미지 키(white_rice) 공유" },
+        { id: "es_0002", type: "word", word: "la carta", reading: "", meaning: "메뉴판", grammar: "여성명사 (f.)", example: "¿Tiene la carta en inglés?", category: "주문", imageKey: "menu", level: 1, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "스페인 식당 일반 메뉴판" },
+        { id: "es_0003", type: "word", word: "reservar", reading: "", meaning: "예약하다", grammar: "동사 (-ar 규칙)", example: "Quisiera reservar una mesa.", category: "주문", imageKey: "", level: 0, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "이미지 없는 동사 카드 예시" },
+        { id: "es_0004", type: "sentence", word: "¿Me trae la cuenta, por favor?", reading: "", meaning: "계산서 좀 가져다주시겠어요?", grammar: "식당 회화 문장", example: "", category: "주문, 회화", imageKey: "", level: 0, nextReview: "", wrongCount: 0, lastWrongAt: "", memo: "문장 카드 예시" }
+      ]
+    };
+
+    // 상태 변수
+    let isDemoMode = false;
+    let gasUrl = DEFAULT_GAS_URL || localStorage.getItem(STORAGE_KEYS.gasUrl) || "";
+    let userPin = localStorage.getItem(STORAGE_KEYS.pin) || "";
+
+    let langConfigs = [];
+    let currentLang = localStorage.getItem(STORAGE_KEYS.lastLang) || "TW";
+    let allCards = [];
+    let sessionCards = [];
+    let currentIndex = 0;
+
+    let currentAppMode = "card"; // "card" | "quiz"
+    let currentStartFace = "front";
+    let currentSpeechRate = 0.8;
+    let currentQuizMode = "mix";
+
+    // 필터 상태
+    let filterStatus = "due"; // "due" | "new" | "weak" | "all"
+    let filterType = "ALL";   // "ALL" | "word" | "sentence"
+    let filterCategory = "ALL";
+    let draftFilter = { status: "due", type: "ALL", category: "ALL" };
+
+    // 퀴즈 상태
+    let quizList = [];
+    let quizIndex = 0;
+    let quizCorrect = 0;
+    let quizWrongCards = [];
+    let isQuizLocked = false;
+
+    // 타이머 & 보이스
+    let memoTimer = null;
+    let toastTimer = null;
+    let availableVoices = [];
+
+    // DOM 참조
+    const $ = (id) => document.getElementById(id);
+    const toastEl = $("toast");
+    const loadingOverlay = $("loading-overlay");
+    const loadingText = $("loading-text");
+    const authOverlay = $("auth-overlay");
+    const gasUrlField = $("gas-url-field");
+    const authGasUrlInput = $("auth-gas-url");
+    const authPinInput = $("auth-pin-input");
+    const authErrorEl = $("auth-error");
+
+    const langBtn = $("lang-btn");
+    const langBtnCode = $("lang-btn-code");
+    const modeSegment = $("mode-segment");
+    const faceSegment = $("face-segment");
+    const newSessionBtn = $("new-session-btn");
+    const counterText = $("counter-text");
+
+    const filterBar = $("filter-bar");
+    const scopeSummaryText = $("scope-summary-text");
+    const scopePoolCount = $("scope-pool-count");
+
+    const cardScene = $("card-scene");
+    const cardEl = $("card");
+    const frontImageLayer = $("front-image-layer");
+    const cardImage = $("card-image");
+    const frontMeaningOverlay = $("front-meaning-overlay");
+    const overlayMeaningText = $("overlay-meaning-text");
+    const overlayGrammarSub = $("overlay-grammar-sub");
+    const frontTextCard = $("front-text-card");
+    const frontTypePill = $("front-type-pill");
+    const frontTextMeaning = $("front-text-meaning");
+    const frontCatBadge = $("front-cat-badge");
+    const frontLevelBadge = $("front-level-badge");
+
+    const backMeaningMini = $("back-meaning-mini");
+    const cardWord = $("card-word");
+    const readingBox = $("reading-box");
+    const cardReading = $("card-reading");
+    const readingHint = $("reading-hint");
+    const backGrammarTag = $("back-grammar-tag");
+    const backReviewTag = $("back-review-tag");
+    const exampleBox = $("example-box");
+    const exampleText = $("example-text");
+    const memoInput = $("memo-input");
+    const saveStatus = $("save-status");
+
+    const quizContainer = $("quiz-container");
+    const quizIntroView = $("quiz-intro-view");
+    const quizIntroSub = $("quiz-intro-sub");
+    const quizPlayView = $("quiz-play-view");
+    const quizQBadge = $("quiz-q-badge");
+    const quizQContent = $("quiz-q-content");
+    const quizOptionsGroup = $("quiz-options-group");
+    const quizResultView = $("quiz-result-view");
+    const resultScoreMain = $("result-score-main");
+    const resBadgeCorrect = $("res-badge-correct");
+    const resBadgeWrong = $("res-badge-wrong");
+    const resRetryBtn = $("res-retry-btn");
+    const navButtons = $("nav-buttons");
+    const prevBtn = $("prev-btn");
+    const homeBtn = $("home-btn");
+    const nextBtn = $("next-btn");
+
+    /* ================= 유틸리티 ================= */
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function setLoading(show, msg) {
+      if (msg) loadingText.textContent = msg;
+      loadingOverlay.classList.toggle("open", show);
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysStr(days) {
+      if (!days || days <= 0) return "";
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function calcNextReview(level) {
+      const lvl = Math.max(0, Math.min(5, Number(level || 0)));
+      const days = SRS_INTERVAL_DAYS[lvl] || 0;
+      return days > 0 ? addDaysStr(days) : "";
+    }
+
+    function parseTags(str) {
+      if (!str) return [];
+      return String(str).split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || "#0284c7").replace("#", "");
+      if (clean.length !== 6) return `rgba(2, 132, 199, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getCurrentConfig() {
+      return langConfigs.find(c => c.langCode === currentLang) || langConfigs[0] || DEMO_CONFIG[0];
+    }
+
+    function getEffectiveTtsLang(cfg) {
+      if (cfg.langCode === "ES") {
+        return localStorage.getItem(STORAGE_KEYS.esAccent) || cfg.ttsLang || "es-ES";
+      }
+      return cfg.ttsLang || "zh-TW";
+    }
+
+    function applyTheme(cfg) {
+      const root = document.documentElement;
+      const accent = cfg.accentColor || "#0284c7";
+      const soft = cfg.accentSoft || "#e0f2fe";
+      root.style.setProperty("--accent", accent);
+      root.style.setProperty("--accent-soft", soft);
+      root.style.setProperty("--accent-glow", hexToRgba(accent, 0.13));
+      root.style.setProperty("--accent-shadow", hexToRgba(accent, 0.28));
+
+      langBtnCode.textContent = cfg.langCode;
+      document.title = `${cfg.label} 플래시카드 V${APP_VERSION}`;
+
+      const term = cfg.wordTerm || "단어";
+      $("qmode-word-meaning").textContent = `🔤 ${term}→뜻`;
+      $("qmode-meaning-word").textContent = `💡 뜻→${term}`;
+      $("es-accent-row").style.display = cfg.langCode === "ES" ? "flex" : "none";
+      updateTtsInfoUI();
+    }
+
+    /* ================= 언어별 로컬 설정 & 캐시 ================= */
+    function loadLangPrefs(lang) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.prefsPrefix + lang);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveLangPrefs(lang) {
+      const data = {
+        speechRate: currentSpeechRate,
+        startFace: currentStartFace,
+        quizMode: currentQuizMode,
+        filterStatus,
+        filterType,
+        filterCategory
+      };
+      try {
+        localStorage.setItem(STORAGE_KEYS.prefsPrefix + lang, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function applyLangPrefs(lang) {
+      const p = loadLangPrefs(lang);
+      currentSpeechRate = p.speechRate || 0.8;
+      currentStartFace = p.startFace || "front";
+      currentQuizMode = p.quizMode || "mix";
+      filterStatus = p.filterStatus || "due";
+      filterType = p.filterType || "ALL";
+      filterCategory = p.filterCategory || "ALL";
+
+      document.querySelectorAll(".rate-btn").forEach(btn => {
+        btn.classList.toggle("active", parseFloat(btn.dataset.rate) === currentSpeechRate);
+      });
+      document.querySelectorAll("#face-segment .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.face === currentStartFace);
+      });
+    }
+
+    function saveCardsCache(lang, cards) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.cardsPrefix + lang, JSON.stringify(cards));
+      } catch (e) {}
+    }
+
+    function loadCardsCache(lang) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.cardsPrefix + lang);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    /* ================= 스마트 TTS 엔진 ================= */
+    function refreshVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      updateTtsInfoUI();
+    }
+
+    if ("speechSynthesis" in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    function selectBestVoice(targetLang) {
+      if (!availableVoices.length && "speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+      if (!availableVoices.length) return null;
+
+      const normTarget = targetLang.toLowerCase().replace("_", "-");
+      const baseLang = normTarget.split("-")[0];
+
+      // zh-TW는 zh-CN 혼입을 막기 위해 대만/번체 계열만 엄격히 우선 필터
+      let candidates = availableVoices.filter(v => {
+        const vLang = (v.lang || "").toLowerCase().replace("_", "-");
+        if (normTarget === "zh-tw") {
+          return vLang === "zh-tw" || vLang.includes("hant") || /taiwan|meijia|mei-jia|hsiaochen|yunjhe|yating|han/i.test(v.name || "");
+        }
+        return vLang === normTarget;
+      });
+
+      if (candidates.length === 0 && normTarget !== "zh-tw") {
+        candidates = availableVoices.filter(v => (v.lang || "").toLowerCase().startsWith(baseLang + "-") || (v.lang || "").toLowerCase() === baseLang);
+      }
+
+      if (candidates.length === 0) return null;
+
+      const scoreVoice = (v) => {
+        const name = (v.name || "").toLowerCase();
+        let score = 0;
+        if (name.includes("natural") || name.includes("online")) score += 50;
+        if (name.includes("premium") || name.includes("enhanced")) score += 45;
+        if (name.includes("google")) score += 35;
+        if (name.includes("microsoft")) score += 25;
+        if (/meijia|mei-jia|hsiaochen|monica|paulina|elvira|alvaro/i.test(name)) score += 30;
+        if (!v.localService) score += 10;
+        return score;
+      };
+
+      candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      return candidates[0];
+    }
+
+    function hasTtsSupportForCurrentLang() {
+      if (!("speechSynthesis" in window)) return false;
+      const cfg = getCurrentConfig();
+      const lang = getEffectiveTtsLang(cfg);
+      if (availableVoices.length === 0) return true; // 일부 모바일은 speak 시점에 로드
+      return selectBestVoice(lang) !== null;
+    }
+
+    function updateTtsInfoUI() {
+      const el = $("tts-voice-info");
+      if (!el) return;
+      if (!("speechSynthesis" in window)) {
+        el.textContent = "브라우저 TTS 미지원";
+        return;
+      }
+      const cfg = getCurrentConfig();
+      const lang = getEffectiveTtsLang(cfg);
+      const voice = selectBestVoice(lang);
+      el.textContent = voice ? `${voice.name} (${voice.lang})` : `${lang} 전용 보이스 미설치`;
+    }
+
+    function playTTS(text) {
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        showToast("이 브라우저는 음성 읽기를 지원하지 않습니다.");
+        return;
+      }
+      const cfg = getCurrentConfig();
+      const lang = getEffectiveTtsLang(cfg);
+      const bestVoice = selectBestVoice(lang);
+
+      if (availableVoices.length > 0 && !bestVoice) {
+        showToast(`기기에 ${cfg.label}(${lang}) TTS 음성이 설치되어 있지 않습니다.`);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = bestVoice ? bestVoice.lang : lang;
+        if (bestVoice) utter.voice = bestVoice;
+        utter.rate = currentSpeechRate;
+        window.speechSynthesis.speak(utter);
+      }, 50);
+    }
+
+    /* ================= GAS 통신 (POST 단일 엔드포인트 + PIN) ================= */
+    async function apiPost(bodyObj) {
+      if (isDemoMode) return { success: true, demo: true };
+      const resp = await fetch(gasUrl, {
+        method: "POST",
+        body: JSON.stringify({ ...bodyObj, pin: userPin })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      if (json && json.error === "UNAUTHORIZED") {
+        localStorage.removeItem(STORAGE_KEYS.pin);
+        userPin = "";
+        openAuthOverlay("PIN이 올바르지 않습니다. 다시 입력해 주세요.");
+        throw new Error("UNAUTHORIZED");
+      }
+      return json;
+    }
+
+    /* ================= PIN 잠금 화면 ================= */
+    function openAuthOverlay(errMsg) {
+      gasUrlField.style.display = DEFAULT_GAS_URL ? "none" : "flex";
+      authGasUrlInput.value = gasUrl;
+      authPinInput.value = "";
+      if (errMsg) {
+        authErrorEl.textContent = errMsg;
+        authErrorEl.style.display = "block";
+      } else {
+        authErrorEl.style.display = "none";
+      }
+      authOverlay.classList.add("open");
+      setTimeout(() => (gasUrl ? authPinInput : authGasUrlInput).focus(), 50);
+    }
+
+    async function handleAuthSubmit() {
+      const inputUrl = DEFAULT_GAS_URL || authGasUrlInput.value.trim();
+      const inputPin = authPinInput.value.trim();
+
+      if (!inputUrl || !inputUrl.startsWith("http")) {
+        authErrorEl.textContent = "올바른 GAS 웹 앱 URL을 입력해 주세요.";
+        authErrorEl.style.display = "block";
+        return;
+      }
+      if (!inputPin) {
+        authErrorEl.textContent = "비밀번호(PIN)를 입력해 주세요.";
+        authErrorEl.style.display = "block";
+        return;
+      }
+
+      authErrorEl.style.display = "none";
+      const submitBtn = $("auth-submit-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "확인 중...";
+
+      try {
+        gasUrl = inputUrl;
+        userPin = inputPin;
+        isDemoMode = false;
+
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "getBootstrap", lang: currentLang, pin: userPin })
+        });
+        if (!res.ok) throw new Error("연결에 실패했습니다. URL을 확인해 주세요.");
+        const json = await res.json();
+
+        if (!json.success) {
+          if (json.error === "UNAUTHORIZED") {
+            throw new Error("비밀번호(PIN)가 일치하지 않습니다.");
+          }
+          throw new Error(json.message || "서버 오류가 발생했습니다.");
+        }
+
+        localStorage.setItem(STORAGE_KEYS.gasUrl, gasUrl);
+        localStorage.setItem(STORAGE_KEYS.pin, userPin);
+        authOverlay.classList.remove("open");
+
+        applyBootstrapData(json);
+        showToast("연결 완료! 단어장을 불러왔습니다.");
+      } catch (err) {
+        authErrorEl.textContent = err.message || "연결 중 오류가 발생했습니다.";
+        authErrorEl.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "연결 및 잠금 해제";
+      }
+    }
+
+    function startDemoMode() {
+      isDemoMode = true;
+      authOverlay.classList.remove("open");
+      langConfigs = JSON.parse(JSON.stringify(DEMO_CONFIG));
+      currentLang = "TW";
+      applyTheme(getCurrentConfig());
+      applyLangPrefs(currentLang);
+      allCards = JSON.parse(JSON.stringify(DEMO_CARDS[currentLang]));
+      rebuildSessionAndRender();
+      showToast("샘플 미리보기 모드로 실행 중입니다.");
+    }
+
+    /* ================= 데이터 부트스트랩 & 언어 전환 ================= */
+    function applyBootstrapData(json) {
+      if (Array.isArray(json.config) && json.config.length > 0) {
+        langConfigs = json.config;
+        localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(langConfigs));
+      }
+      if (json.lang) {
+        currentLang = json.lang;
+        localStorage.setItem(STORAGE_KEYS.lastLang, currentLang);
+      }
+      applyTheme(getCurrentConfig());
+      applyLangPrefs(currentLang);
+
+      allCards = Array.isArray(json.cards) ? json.cards : [];
+      saveCardsCache(currentLang, allCards);
+      rebuildSessionAndRender();
+    }
+
+    async function bootstrapApp(forceFresh = false) {
+      if (!gasUrl || !userPin) {
+        openAuthOverlay();
+        return;
+      }
+
+      // SWR: 로컬 캐시 즉시 렌더
+      let renderedCache = false;
+      if (!forceFresh) {
+        try {
+          const cachedCfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.config) || "null");
+          const cachedCards = loadCardsCache(currentLang);
+          if (Array.isArray(cachedCfg) && cachedCfg.length > 0 && cachedCards) {
+            langConfigs = cachedCfg;
+            applyTheme(getCurrentConfig());
+            applyLangPrefs(currentLang);
+            allCards = cachedCards;
+            rebuildSessionAndRender();
+            renderedCache = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!renderedCache) setLoading(true, "구글 시트에서 단어장을 불러오는 중...");
+
+      try {
+        const res = await apiPost({ action: "getBootstrap", lang: currentLang });
+        if (res && res.success) {
+          // 작성 중인 메모 보호
+          const pendingMemoCard = memoTimer && sessionCards[currentIndex] ? sessionCards[currentIndex] : null;
+          const pendingMemoText = pendingMemoCard ? memoInput.value : null;
+
+          langConfigs = res.config || langConfigs;
+          localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(langConfigs));
+          currentLang = res.lang || currentLang;
+          localStorage.setItem(STORAGE_KEYS.lastLang, currentLang);
+
+          const freshCards = res.cards || [];
+          if (pendingMemoCard) {
+            const match = freshCards.find(c => String(c.id) === String(pendingMemoCard.id));
+            if (match) match.memo = pendingMemoText;
+          }
+
+          allCards = freshCards;
+          saveCardsCache(currentLang, allCards);
+          applyTheme(getCurrentConfig());
+
+          if (!renderedCache || forceFresh) {
+            applyLangPrefs(currentLang);
+            rebuildSessionAndRender();
+          } else {
+            updateScopeSummary();
+          }
+        }
+      } catch (err) {
+        if (err.message !== "UNAUTHORIZED") {
+          console.error(err);
+          if (!renderedCache) {
+            openAuthOverlay("데이터를 불러오지 못했습니다. URL과 PIN을 확인해 주세요.");
+          } else {
+            showToast("오프라인 캐시로 표시 중입니다.");
+          }
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function switchLanguage(langCode) {
+      if (langCode === currentLang) return;
+      await flushPendingMemo();
+
+      currentLang = langCode;
+      localStorage.setItem(STORAGE_KEYS.lastLang, currentLang);
+      applyTheme(getCurrentConfig());
+      applyLangPrefs(currentLang);
+
+      if (isDemoMode) {
+        allCards = JSON.parse(JSON.stringify(DEMO_CARDS[currentLang] || []));
+        rebuildSessionAndRender();
+        if (currentAppMode === "quiz") showQuizIntro();
+        showToast(`${getCurrentConfig().label}로 전환했습니다.`);
+        return;
+      }
+
+      const cached = loadCardsCache(currentLang);
+      if (cached) {
+        allCards = cached;
+        rebuildSessionAndRender();
+        if (currentAppMode === "quiz") showQuizIntro();
+      } else {
+        setLoading(true, `${getCurrentConfig().label} 단어장을 불러오는 중...`);
+      }
+
+      try {
+        const res = await apiPost({ action: "getCards", lang: currentLang });
+        if (res && res.success) {
+          allCards = res.cards || [];
+          saveCardsCache(currentLang, allCards);
+          rebuildSessionAndRender();
+          if (currentAppMode === "quiz") showQuizIntro();
+          showToast(`${getCurrentConfig().label} (${allCards.length}개)`);
+        }
+      } catch (err) {
+        if (err.message !== "UNAUTHORIZED") showToast("언어 데이터 동기화 실패");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /* ================= 필터 & 경량 SRS 세션 엔진 ================= */
+    function getFilteredPool(status = filterStatus, type = filterType, cat = filterCategory) {
+      const today = getTodayStr();
+      return allCards.filter(c => {
+        if (type !== "ALL" && (c.type || "word") !== type) return false;
+        if (cat !== "ALL" && !parseTags(c.category).includes(cat)) return false;
+        const lvl = Number(c.level || 0);
+        if (status === "new") return lvl === 0;
+        if (status === "weak") return lvl === 1 || lvl === 2;
+        return true; // "due" and "all" filter prioritization happens in buildSession
+      });
+    }
+
+    function countDueCards(pool) {
+      const today = getTodayStr();
+      return pool.filter(c => {
+        const lvl = Number(c.level || 0);
+        if (lvl === 0) return false;
+        return !c.nextReview || c.nextReview <= today;
+      }).length;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function weightedSample(pool, limit) {
+      const selected = [];
+      const temp = [...pool];
+      while (temp.length > 0 && selected.length < limit) {
+        const totalW = temp.reduce((sum, item) => sum + Math.max(1, 6 - Number(item.level || 0)), 0);
+        let r = Math.random() * totalW;
+        for (let i = 0; i < temp.length; i++) {
+          r -= Math.max(1, 6 - Number(temp[i].level || 0));
+          if (r <= 0) {
+            selected.push(temp[i]);
+            temp.splice(i, 1);
+            break;
+          }
+        }
+      }
+      return selected;
+    }
+
+    function buildSession(prevFirstId = null) {
+      const pool = getFilteredPool();
+      if (pool.length <= SESSION_SIZE) {
+        sessionCards = shuffleArray(pool).map(c => ({ ...c }));
+      } else if (filterStatus === "due") {
+        const today = getTodayStr();
+        // 1순위: 복습 기한 초과 단어 (가중치 랜덤)
+        const overduePool = pool.filter(c => Number(c.level || 0) > 0 && c.nextReview && c.nextReview < today);
+        // 2순위: 오늘 복습 또는 복습일 미지정 단어 (가중치 랜덤)
+        const dueTodayPool = pool.filter(c => Number(c.level || 0) > 0 && (!c.nextReview || c.nextReview === today));
+        // 3순위: 새 단어 (Lv.0 랜덤)
+        const newPool = shuffleArray(pool.filter(c => Number(c.level || 0) === 0));
+
+        const pickedIds = new Set();
+        const result = [];
+
+        const takeWeighted = (src) => {
+          const need = SESSION_SIZE - result.length;
+          if (need <= 0 || src.length === 0) return;
+          const picked = weightedSample(src, Math.min(need, src.length));
+          picked.forEach(item => {
+            result.push(item);
+            pickedIds.add(String(item.id));
+          });
+        };
+
+        takeWeighted(overduePool);
+        takeWeighted(dueTodayPool);
+
+        for (const item of newPool) {
+          if (result.length >= SESSION_SIZE) break;
+          result.push(item);
+          pickedIds.add(String(item.id));
+        }
+
+        if (result.length < SESSION_SIZE) {
+          const rest = pool.filter(c => !pickedIds.has(String(c.id)));
+          takeWeighted(rest);
+        }
+
+        sessionCards = shuffleArray(result).map(c => ({ ...c }));
+      } else {
+        sessionCards = weightedSample(pool, SESSION_SIZE).map(c => ({ ...c }));
+      }
+
+      if (prevFirstId && sessionCards.length > 1 && String(sessionCards[0].id) === String(prevFirstId)) {
+        sessionCards.push(sessionCards.shift());
+      }
+    }
+
+    function updateScopeSummary() {
+      const pool = getFilteredPool();
+      const statusMap = { due: "오늘 복습", new: "새 단어", weak: "취약 단어", all: "전체" };
+      const typeMap = { ALL: "", word: " · 단어", sentence: " · 문장" };
+      const catLabel = filterCategory === "ALL" ? "전체" : filterCategory;
+      const dueCnt = countDueCards(pool);
+
+      let summary = `${catLabel} · ${statusMap[filterStatus]}${typeMap[filterType]}`;
+      if (filterStatus === "due" && dueCnt > 0) summary += ` (${dueCnt})`;
+
+      scopeSummaryText.textContent = summary;
+      scopePoolCount.textContent = `${pool.length}개`;
+    }
+
+    function rebuildSessionAndRender() {
+      updateScopeSummary();
+      buildSession();
+      currentIndex = 0;
+      renderCard(0);
+    }
+
+    /* ================= 카드 렌더링 (그림+오버레이 vs 정식 텍스트 카드) ================= */
+    function showTextCardFront(data) {
+      frontImageLayer.style.display = "none";
+      frontTextCard.style.display = "flex";
+
+      const badgeText = data.grammar
+        ? data.grammar
+        : (data.type === "sentence" ? "회화 문장" : "단어");
+      frontTypePill.textContent = badgeText;
+
+      const meaningStr = data.meaning ? String(data.meaning).trim() : (data.word || "");
+      frontTextMeaning.textContent = meaningStr;
+      frontTextMeaning.classList.toggle("is-long", meaningStr.length > 14);
+    }
+
+    function renderFrontVisual(data) {
+      const cardId = String(data.id);
+      cardImage.onload = null;
+      cardImage.onerror = null;
+
+      if (!data.imageKey) {
+        showTextCardFront(data);
+        return;
+      }
+
+      // 기본으로 텍스트 카드가 보이다가, 실제 이미지 로드 성공 시 그림+오버레이로 자연스럽게 전환
+      showTextCardFront(data);
+      overlayMeaningText.textContent = data.meaning ? String(data.meaning).trim() : (data.word || "");
+      overlayGrammarSub.textContent = data.grammar || "";
+      frontMeaningOverlay.classList.toggle("is-hidden", !showFrontMeaningOverlay);
+
+      let extIdx = 0;
+      const tryNextExt = () => {
+        if (extIdx >= IMG_EXTS.length) {
+          // 아직 이미지가 생성되지 않았으면 정식 텍스트 카드 그대로 유지
+          return;
+        }
+        const url = `${IMG_BASE}${encodeURIComponent(data.imageKey)}.${IMG_EXTS[extIdx++]}`;
+        cardImage.onload = () => {
+          const cur = sessionCards[currentIndex];
+          if (cur && String(cur.id) === cardId) {
+            frontTextCard.style.display = "none";
+            frontImageLayer.style.display = "block";
+          }
+        };
+        cardImage.onerror = () => {
+          const cur = sessionCards[currentIndex];
+          if (cur && String(cur.id) === cardId) {
+            tryNextExt();
+          }
+        };
+        cardImage.src = url;
+      };
+
+      tryNextExt();
+    }
+
+    function renderCard(index) {
+      if (sessionCards.length === 0) {
+        frontImageLayer.style.display = "none";
+        frontTextCard.style.display = "flex";
+        frontTypePill.textContent = "비어 있음";
+        frontTextMeaning.textContent = "선택한 조건의 단어가 없습니다";
+        frontTextMeaning.classList.add("is-long");
+        frontCatBadge.style.display = "none";
+        frontLevelBadge.style.display = "none";
+        counterText.textContent = "0 / 0";
+        prevBtn.disabled = true;
+        homeBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const data = sessionCards[index];
+      const cfg = getCurrentConfig();
+
+      cardEl.classList.add("no-transition");
+      cardEl.classList.toggle("is-flipped", currentStartFace === "back");
+      void cardEl.offsetHeight;
+      cardEl.classList.remove("no-transition");
+
+      renderFrontVisual(data);
+
+      // 앞면 카테고리 뱃지
+      const tags = parseTags(data.category);
+      if (tags.length > 0) {
+        frontCatBadge.textContent = (filterCategory !== "ALL" && tags.includes(filterCategory)) ? filterCategory : tags[0];
+        frontCatBadge.style.display = "block";
+      } else {
+        frontCatBadge.style.display = "none";
+      }
+
+      // 뒷면 내용
+      backMeaningMini.textContent = data.meaning || "";
+      const wordStr = data.word || "";
+      cardWord.textContent = wordStr;
+      cardWord.classList.remove("len-md", "len-lg");
+      if (wordStr.length > 14) cardWord.classList.add("len-lg");
+      else if (wordStr.length > 6) cardWord.classList.add("len-md");
+
+      // 발음(reading): 비어 있으면 박스 자동 숨김
+      if (data.reading) {
+        readingBox.style.display = "inline-flex";
+        cardReading.textContent = data.reading;
+        if (cfg.useReadingBlur) {
+          cardReading.classList.add("is-blurred");
+          readingHint.textContent = `${cfg.readingLabel || "발음"} 보기`;
+          readingHint.style.display = "inline";
+        } else {
+          cardReading.classList.remove("is-blurred");
+          readingHint.style.display = "none";
+        }
+      } else {
+        readingBox.style.display = "none";
+      }
+
+      // 문법 & 복습일 태그
+      if (data.grammar) {
+        backGrammarTag.textContent = data.grammar;
+        backGrammarTag.style.display = "inline-block";
+      } else {
+        backGrammarTag.style.display = "none";
+      }
+
+      if (data.nextReview) {
+        backReviewTag.textContent = `복습 ${data.nextReview.slice(5)}`;
+        backReviewTag.style.display = "inline-block";
+      } else {
+        backReviewTag.style.display = "none";
+      }
+
+      // 예문 박스
+      if (data.example) {
+        exampleText.textContent = data.example;
+        exampleBox.style.display = "flex";
+      } else {
+        exampleBox.style.display = "none";
+      }
+
+      memoInput.value = data.memo || "";
+      saveStatus.textContent = "";
+
+      updateLevelUI(Number(data.level || 0));
+      counterText.textContent = `${index + 1} / ${sessionCards.length}`;
+
+      prevBtn.disabled = index === 0;
+      homeBtn.disabled = index === 0;
+      nextBtn.disabled = index >= sessionCards.length - 1;
+    }
+
+    function updateLevelUI(level) {
+      const lvl = Math.max(0, Math.min(5, Number(level || 0)));
+      if (lvl > 0) {
+        frontLevelBadge.textContent = "●".repeat(lvl);
+        frontLevelBadge.style.display = "block";
+      } else {
+        frontLevelBadge.textContent = "";
+        frontLevelBadge.style.display = "none";
+      }
+
+      document.querySelectorAll(".prof-btn").forEach(btn => {
+        const bLvl = Number(btn.dataset.level);
+        btn.className = "prof-btn";
+        if (bLvl === lvl) btn.classList.add(`active-${lvl}`);
+      });
+    }
+
+    async function setCardLevel(newLevel) {
+      const cur = sessionCards[currentIndex];
+      if (!cur) return;
+
+      const nextReview = calcNextReview(newLevel);
+      cur.level = newLevel;
+      cur.nextReview = nextReview;
+
+      const orig = allCards.find(c => String(c.id) === String(cur.id));
+      if (orig) {
+        orig.level = newLevel;
+        orig.nextReview = nextReview;
+      }
+
+      updateLevelUI(newLevel);
+      if (nextReview) {
+        backReviewTag.textContent = `복습 ${nextReview.slice(5)}`;
+        backReviewTag.style.display = "inline-block";
+      } else {
+        backReviewTag.style.display = "none";
+      }
+
+      saveCardsCache(currentLang, allCards);
+      updateScopeSummary();
+
+      try {
+        await apiPost({ action: "setLevel", lang: currentLang, id: cur.id, level: newLevel, nextReview });
+      } catch (err) {
+        if (err.message !== "UNAUTHORIZED") showToast("숙련도 동기화 실패 (로컬에 저장됨)");
+      }
+    }
+
+    /* ================= 메모 자동 저장 ================= */
+    async function flushPendingMemo() {
+      if (!memoTimer) return;
+      clearTimeout(memoTimer);
+      memoTimer = null;
+
+      const cur = sessionCards[currentIndex];
+      if (!cur) return;
+      const newMemo = memoInput.value;
+      cur.memo = newMemo;
+      const orig = allCards.find(c => String(c.id) === String(cur.id));
+      if (orig) orig.memo = newMemo;
+      saveCardsCache(currentLang, allCards);
+
+      saveStatus.textContent = "· 저장 중...";
+      try {
+        const res = await apiPost({ action: "saveMemo", lang: currentLang, id: cur.id, memo: newMemo });
+        if (res && res.success) {
+          saveStatus.textContent = "· 저장됨 ✓";
+          saveStatus.style.color = "var(--accent)";
+        } else {
+          saveStatus.textContent = "· 저장 실패";
+          saveStatus.style.color = "var(--danger-border)";
+        }
+      } catch (err) {
+        saveStatus.textContent = "· 저장 실패";
+        saveStatus.style.color = "var(--danger-border)";
+      }
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (memoTimer && sessionCards[currentIndex] && !isDemoMode && gasUrl && userPin) {
+        const cur = sessionCards[currentIndex];
+        const newMemo = memoInput.value;
+        cur.memo = newMemo;
+        const orig = allCards.find(c => String(c.id) === String(cur.id));
+        if (orig) orig.memo = newMemo;
+        saveCardsCache(currentLang, allCards);
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(gasUrl, JSON.stringify({ action: "saveMemo", pin: userPin, lang: currentLang, id: cur.id, memo: newMemo }));
+        }
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushPendingMemo();
+    });
+
+    /* ================= 모드 전환 (카드 ↔ 퀴즈) ================= */
+    async function switchAppMode(mode) {
+      await flushPendingMemo();
+      currentAppMode = mode;
+
+      document.querySelectorAll("#mode-segment .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+
+      if (mode === "card") {
+        faceSegment.style.display = "inline-flex";
+        newSessionBtn.style.display = "inline-flex";
+        cardEl.style.display = "block";
+        quizContainer.style.display = "none";
+        navButtons.style.display = "flex";
+        renderCard(currentIndex);
+      } else {
+        faceSegment.style.display = "none";
+        newSessionBtn.style.display = "none";
+        cardEl.style.display = "none";
+        quizContainer.style.display = "flex";
+        navButtons.style.display = "none";
+        showQuizIntro();
+      }
+    }
+
+    /* ================= 퀴즈 엔진 ================= */
+    function showQuizIntro() {
+      quizIntroView.style.display = "flex";
+      quizPlayView.style.display = "none";
+      quizResultView.style.display = "none";
+
+      const pool = getFilteredPool();
+      const ttsOk = hasTtsSupportForCurrentLang();
+      const audioBtn = $("qmode-audio-meaning");
+      audioBtn.disabled = !ttsOk;
+
+      if (!ttsOk && currentQuizMode === "audio-meaning") {
+        currentQuizMode = "mix";
+      }
+
+      quizIntroSub.textContent = ttsOk
+        ? `현재 범위(${pool.length}개)에서 최대 ${quizQuestionCount}문제 출제`
+        : `현재 기기에 음성 TTS가 없어 발음 유형은 자동 제외됩니다 (${pool.length}개)`;
+
+      document.querySelectorAll(".quiz-mode-card").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.qmode === currentQuizMode);
+      });
+
+      $("quiz-start-btn").disabled = pool.length === 0;
+      counterText.textContent = "준비";
+    }
+
+    function startQuiz(retryWrongOnly = false) {
+      const pool = retryWrongOnly ? [...quizWrongCards] : getFilteredPool();
+      if (pool.length === 0) {
+        showToast("출제할 단어가 없습니다.");
+        return;
+      }
+
+      const shuffled = shuffleArray(pool);
+      quizList = shuffled.slice(0, Math.min(quizQuestionCount, shuffled.length));
+      quizIndex = 0;
+      quizCorrect = 0;
+      quizWrongCards = [];
+      isQuizLocked = false;
+
+      quizIntroView.style.display = "none";
+      quizPlayView.style.display = "flex";
+      quizResultView.style.display = "none";
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      isQuizLocked = false;
+      const cur = quizList[quizIndex];
+      const cfg = getCurrentConfig();
+      const term = cfg.wordTerm || "단어";
+      counterText.textContent = `${quizIndex + 1} / ${quizList.length}`;
+
+      let qType = currentQuizMode;
+      const ttsOk = hasTtsSupportForCurrentLang();
+      if (qType === "mix") {
+        const types = ttsOk
+          ? ["word-meaning", "meaning-word", "audio-meaning"]
+          : ["word-meaning", "meaning-word"];
+        qType = types[Math.floor(Math.random() * types.length)];
+      } else if (qType === "audio-meaning" && !ttsOk) {
+        qType = "word-meaning";
+      }
+
+      quizQContent.innerHTML = "";
+      if (qType === "word-meaning") {
+        quizQBadge.textContent = `🔤 ${term} 보고 뜻 맞히기`;
+        const el = document.createElement("div");
+        el.className = "quiz-q-word";
+        const w = cur.word || "";
+        if (w.length > 14) el.classList.add("len-lg");
+        else if (w.length > 6) el.classList.add("len-md");
+        el.textContent = w;
+        quizQContent.appendChild(el);
+      } else if (qType === "meaning-word") {
+        quizQBadge.textContent = `💡 뜻 보고 ${term} 맞히기`;
+        const el = document.createElement("div");
+        el.className = "quiz-q-meaning";
+        el.textContent = cur.meaning || cur.word || "";
+        quizQContent.appendChild(el);
+      } else {
+        quizQBadge.textContent = "🔊 발음 듣고 뜻 맞히기";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-speaker-btn";
+        btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          playTTS(cur.word);
+        });
+        const hint = document.createElement("div");
+        hint.className = "quiz-speaker-hint";
+        hint.textContent = "눌러서 발음을 들어보세요";
+        quizQContent.appendChild(btn);
+        quizQContent.appendChild(hint);
+        playTTS(cur.word);
+      }
+
+      // 보기 4개 생성 (같은 유형 우선 -> 부족 시 전체 풀 보충)
+      let wrongPool = getFilteredPool().filter(c => String(c.id) !== String(cur.id));
+      if (wrongPool.length < 3) {
+        const extra = allCards.filter(c => String(c.id) !== String(cur.id) && !wrongPool.some(w => String(w.id) === String(c.id)));
+        wrongPool = wrongPool.concat(extra);
+      }
+      const options = shuffleArray([cur, ...shuffleArray(wrongPool).slice(0, 3)]);
+
+      quizOptionsGroup.innerHTML = "";
+      quizOptionsGroup.style.pointerEvents = "auto";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt-btn";
+        btn.dataset.cardId = String(opt.id);
+        btn.textContent = qType === "meaning-word" ? (opt.word || "") : (opt.meaning || opt.word || "");
+        btn.addEventListener("click", () => handleQuizAnswer(btn, opt, cur));
+        quizOptionsGroup.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(clickedBtn, selected, correct) {
+      if (isQuizLocked) return;
+      isQuizLocked = true;
+      quizOptionsGroup.style.pointerEvents = "none";
+
+      const isCorrect = String(selected.id) === String(correct.id);
+      if (isCorrect) {
+        quizCorrect++;
+        clickedBtn.classList.add("is-correct");
+      } else {
+        quizWrongCards.push(correct);
+        clickedBtn.classList.add("is-wrong");
+        quizOptionsGroup.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+          if (btn.dataset.cardId === String(correct.id)) btn.classList.add("target-correct");
+        });
+      }
+
+      let timer = null;
+      const advance = () => {
+        if (timer) { clearTimeout(timer); timer = null; }
+        document.removeEventListener("click", fastSkip, true);
+        quizIndex++;
+        if (quizIndex < quizList.length) renderQuizQuestion();
+        else showQuizResult();
+      };
+      const fastSkip = (e) => { e.stopPropagation(); advance(); };
+
+      timer = setTimeout(advance, isCorrect ? 650 : 1500);
+      if (!isCorrect) {
+        setTimeout(() => {
+          if (timer) document.addEventListener("click", fastSkip, { capture: true, once: true });
+        }, 300);
+      }
+    }
+
+    async function showQuizResult() {
+      quizPlayView.style.display = "none";
+      quizResultView.style.display = "flex";
+
+      const total = quizList.length;
+      const wrong = total - quizCorrect;
+      const score = total > 0 ? Math.round((quizCorrect / total) * 100) : 0;
+
+      resultScoreMain.textContent = `${total}문제 중 ${quizCorrect}개 정답 (${score}점)`;
+      resBadgeCorrect.textContent = `정답 ${quizCorrect}`;
+      resBadgeWrong.textContent = `오답 ${wrong}`;
+      resRetryBtn.textContent = wrong > 0 ? `🔄 틀린 ${wrong}개 다시 풀기` : "🚀 퀴즈 다시 시작하기";
+
+      // SRS 레벨 & 복습일 & 오답 기록(wrongCount/lastWrongAt) 일괄 반영
+      const today = getTodayStr();
+      const updates = [];
+
+      quizList.forEach(item => {
+        const isWrong = quizWrongCards.some(w => String(w.id) === String(item.id));
+        const curLvl = Number(item.level || 0);
+        const newLvl = isWrong ? Math.max(1, curLvl - 1) : Math.min(5, curLvl + 1);
+        const nextReview = isWrong ? addDaysStr(1) : calcNextReview(newLvl);
+
+        const applyTo = (target) => {
+          if (!target) return;
+          target.level = newLvl;
+          target.nextReview = nextReview;
+          if (isWrong) {
+            target.wrongCount = Number(target.wrongCount || 0) + 1;
+            target.lastWrongAt = today;
+          }
+        };
+
+        applyTo(item);
+        applyTo(allCards.find(c => String(c.id) === String(item.id)));
+        applyTo(sessionCards.find(c => String(c.id) === String(item.id)));
+
+        updates.push({
+          id: item.id,
+          level: newLvl,
+          nextReview,
+          isWrong,
+          lastWrongAt: isWrong ? today : ""
+        });
+      });
+
+      saveCardsCache(currentLang, allCards);
+      updateScopeSummary();
+
+      if (updates.length > 0) {
+        try {
+          await apiPost({ action: "batchQuiz", lang: currentLang, updates });
+        } catch (err) {
+          console.warn("퀴즈 결과 일괄 동기화 실패:", err);
+        }
+      }
+    }
+
+    /* ================= 모달 렌더링 (언어 / 필터 / 검색 / 설정) ================= */
+    function openModal(id) { $(id).classList.add("open"); }
+    function closeModal(id) { $(id).classList.remove("open"); }
+
+    function openLangModal() {
+      const container = $("lang-list");
+      container.innerHTML = "";
+      langConfigs.forEach(cfg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lang-option-btn" + (cfg.langCode === currentLang ? " active" : "");
+        btn.innerHTML = `<span>${escapeHtml(cfg.label)} (${escapeHtml(cfg.langCode)})</span><span style="width:12px;height:12px;border-radius:50%;background:${cfg.accentColor};"></span>`;
+        btn.addEventListener("click", () => {
+          closeModal("lang-modal");
+          switchLanguage(cfg.langCode);
+        });
+        container.appendChild(btn);
+      });
+      openModal("lang-modal");
+    }
+
+    function openFilterModal() {
+      draftFilter = { status: filterStatus, type: filterType, category: filterCategory };
+
+      const syncDraftUI = () => {
+        document.querySelectorAll("#status-chips .choice-chip").forEach(b => b.classList.toggle("active", b.dataset.status === draftFilter.status));
+        document.querySelectorAll("#type-chips .choice-chip").forEach(b => b.classList.toggle("active", b.dataset.type === draftFilter.type));
+        document.querySelectorAll("#category-chips .choice-chip").forEach(b => b.classList.toggle("active", b.dataset.cat === draftFilter.category));
+        const previewCnt = getFilteredPool(draftFilter.status, draftFilter.type, draftFilter.category).length;
+        $("apply-filter-btn").textContent = `적용하기 (${previewCnt}개 단어)`;
+      };
+
+      // 카테고리 목록 동적 생성
+      const catSet = [];
+      allCards.forEach(c => parseTags(c.category).forEach(t => { if (!catSet.includes(t)) catSet.push(t); }));
+
+      const catContainer = $("category-chips");
+      catContainer.innerHTML = "";
+      ["ALL", ...catSet].forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-chip";
+        btn.dataset.cat = cat;
+        btn.textContent = cat === "ALL" ? "전체 주제" : cat;
+        btn.addEventListener("click", () => { draftFilter.category = cat; syncDraftUI(); });
+        catContainer.appendChild(btn);
+      });
+
+      document.querySelectorAll("#status-chips .choice-chip").forEach(btn => {
+        btn.onclick = () => { draftFilter.status = btn.dataset.status; syncDraftUI(); };
+      });
+      document.querySelectorAll("#type-chips .choice-chip").forEach(btn => {
+        btn.onclick = () => { draftFilter.type = btn.dataset.type; syncDraftUI(); };
+      });
+
+      syncDraftUI();
+      openModal("filter-modal");
+    }
+
+    function renderSearchResults(query) {
+      const q = (query || "").trim().toLowerCase();
+      const box = $("search-results");
+      box.innerHTML = "";
+
+      const matched = q
+        ? allCards.filter(c =>
+            (c.word || "").toLowerCase().includes(q) ||
+            (c.reading || "").toLowerCase().includes(q) ||
+            (c.meaning || "").toLowerCase().includes(q) ||
+            (c.memo || "").toLowerCase().includes(q)
+          )
+        : allCards.slice(0, 20);
+
+      if (matched.length === 0) {
+        box.innerHTML = `<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-muted);">검색 결과가 없습니다.</div>`;
+        return;
+      }
+
+      matched.slice(0, 40).forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "search-item";
+        btn.innerHTML = `
+          <div>
+            <div class="search-item-word">${escapeHtml(c.word)} <span style="font-weight:500;font-size:12px;color:var(--text-muted);">${escapeHtml(c.reading || "")}</span></div>
+            <div class="search-item-sub">${escapeHtml(c.meaning)}</div>
+          </div>
+          <span class="search-item-lvl">Lv.${Number(c.level || 0)}</span>
+        `;
+        btn.addEventListener("click", async () => {
+          await flushPendingMemo();
+          closeModal("search-modal");
+          if (currentAppMode === "quiz") await switchAppMode("card");
+          const existingIdx = sessionCards.findIndex(s => String(s.id) === String(c.id));
+          if (existingIdx >= 0) {
+            currentIndex = existingIdx;
+          } else {
+            sessionCards.unshift({ ...c });
+            currentIndex = 0;
+          }
+          renderCard(currentIndex);
+          showToast(`'${c.word}' 카드로 이동했습니다.`);
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    /* ================= 이벤트 바인딩 ================= */
+    $("auth-submit-btn").addEventListener("click", handleAuthSubmit);
+    authPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAuthSubmit(); });
+    $("auth-demo-btn").addEventListener("click", startDemoMode);
+
+    langBtn.addEventListener("click", openLangModal);
+    $("scope-trigger-btn").addEventListener("click", openFilterModal);
+    $("search-btn").addEventListener("click", () => {
+      $("search-input").value = "";
+      renderSearchResults("");
+      openModal("search-modal");
+      setTimeout(() => $("search-input").focus(), 60);
+    });
+    $("search-input").addEventListener("input", (e) => renderSearchResults(e.target.value));
+
+    $("settings-btn").addEventListener("click", () => {
+      $("es-accent-select").value = localStorage.getItem(STORAGE_KEYS.esAccent) || "es-ES";
+      updateTtsInfoUI();
+      openModal("settings-modal");
+    });
+
+    $("es-accent-select").addEventListener("change", (e) => {
+      localStorage.setItem(STORAGE_KEYS.esAccent, e.target.value);
+      updateTtsInfoUI();
+      showToast(`스페인어 발음: ${e.target.value}`);
+    });
+
+    $("sync-now-btn").addEventListener("click", () => {
+      closeModal("settings-modal");
+      if (isDemoMode) showToast("미리보기 모드에서는 시트 동기화가 비활성입니다.");
+      else bootstrapApp(true);
+    });
+
+    $("reset-auth-btn").addEventListener("click", () => {
+      closeModal("settings-modal");
+      localStorage.removeItem(STORAGE_KEYS.pin);
+      userPin = "";
+      isDemoMode = false;
+      openAuthOverlay();
+    });
+
+    $("apply-filter-btn").addEventListener("click", async () => {
+      await flushPendingMemo();
+      filterStatus = draftFilter.status;
+      filterType = draftFilter.type;
+      filterCategory = draftFilter.category;
+      saveLangPrefs(currentLang);
+      closeModal("filter-modal");
+      rebuildSessionAndRender();
+      if (currentAppMode === "quiz") showQuizIntro();
+      showToast("학습 범위가 적용되었습니다.");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+    });
+
+    modeSegment.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchAppMode(btn.dataset.mode));
+    });
+
+    faceSegment.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentStartFace = btn.dataset.face;
+        saveLangPrefs(currentLang);
+        faceSegment.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        cardEl.classList.toggle("is-flipped", currentStartFace === "back");
+      });
+    });
+
+    newSessionBtn.addEventListener("click", async () => {
+      await flushPendingMemo();
+      const prevFirstId = sessionCards[0] ? String(sessionCards[0].id) : null;
+      buildSession(prevFirstId);
+      currentIndex = 0;
+      renderCard(0);
+      showToast("새로운 15장 세트가 준비되었습니다! 🔄");
+    });
+
+    cardScene.addEventListener("click", (e) => {
+      if (currentAppMode === "quiz" || sessionCards.length === 0) return;
+      if (e.target.closest("#tts-btn, #memo-section, #reading-box, #proficiency-bar, #example-tts-btn")) return;
+      cardEl.classList.toggle("is-flipped");
+    });
+
+    readingBox.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cfg = getCurrentConfig();
+      if (!cfg.useReadingBlur) return;
+      const blurred = cardReading.classList.toggle("is-blurred");
+      readingHint.textContent = blurred ? `${cfg.readingLabel || "발음"} 보기` : "숨기기";
+    });
+
+    $("tts-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cur = sessionCards[currentIndex];
+      if (cur && cur.word) playTTS(cur.word);
+    });
+
+    $("example-tts-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cur = sessionCards[currentIndex];
+      if (cur && cur.example) playTTS(cur.example);
+    });
+
+    document.querySelectorAll(".prof-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setCardLevel(Number(btn.dataset.level));
+      });
+    });
+
+    $("reset-level-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setCardLevel(0);
+    });
+
+    document.querySelectorAll(".rate-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentSpeechRate = parseFloat(btn.dataset.rate);
+        saveLangPrefs(currentLang);
+        document.querySelectorAll(".rate-btn").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    memoInput.addEventListener("input", () => {
+      saveStatus.textContent = "· 입력 중...";
+      saveStatus.style.color = "var(--text-muted)";
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(flushPendingMemo, 800);
+    });
+
+    prevBtn.addEventListener("click", async () => {
+      if (currentIndex > 0) {
+        await flushPendingMemo();
+        currentIndex--;
+        renderCard(currentIndex);
+      }
+    });
+
+    homeBtn.addEventListener("click", async () => {
+      if (currentIndex > 0) {
+        await flushPendingMemo();
+        currentIndex = 0;
+        renderCard(0);
+      }
+    });
+
+    nextBtn.addEventListener("click", async () => {
+      if (currentIndex < sessionCards.length - 1) {
+        await flushPendingMemo();
+        currentIndex++;
+        renderCard(currentIndex);
+      }
+    });
+
+    document.querySelectorAll(".quiz-mode-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        currentQuizMode = btn.dataset.qmode;
+        saveLangPrefs(currentLang);
+        document.querySelectorAll(".quiz-mode-card").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    $("quiz-start-btn").addEventListener("click", () => startQuiz(false));
+    resRetryBtn.addEventListener("click", () => startQuiz(quizWrongCards.length > 0));
+    $("res-back-btn").addEventListener("click", () => switchAppMode("card"));
+
+    /* ================= PC 키보드 단축키 ================= */
+    document.addEventListener("keydown", async (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (authOverlay.classList.contains("open")) return;
+      if (document.querySelector(".modal-backdrop.open")) {
+        if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        return;
+      }
+      if (currentAppMode !== "card" || sessionCards.length === 0) return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        cardEl.classList.toggle("is-flipped");
+      } else if (e.key === "ArrowRight") {
+        if (currentIndex < sessionCards.length - 1) {
+          await flushPendingMemo();
+          currentIndex++;
+          renderCard(currentIndex);
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (currentIndex > 0) {
+          await flushPendingMemo();
+          currentIndex--;
+          renderCard(currentIndex);
+        }
+      } else if (e.key === "Home") {
+        if (currentIndex > 0) {
+          await flushPendingMemo();
+          currentIndex = 0;
+          renderCard(0);
+        }
+      } else if (e.key.toLowerCase() === "s") {
+        const cur = sessionCards[currentIndex];
+        if (cur && cur.word) playTTS(cur.word);
+      } else if (e.key >= "1" && e.key <= "5") {
+        setCardLevel(Number(e.key));
+      } else if (e.key === "0") {
+        setCardLevel(0);
+      }
+    });
+
+    /* ================= 시작 ================= */
+    bootstrapApp(false);
+  </script>
+</body>
+</html>
