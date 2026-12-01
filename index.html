@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#faf8f5">
-  <title>플래시카드 V3.0.4</title>
+  <title>플래시카드 V3.0.5</title>
   <style>
     :root {
       --bg-page: #faf8f5;
@@ -1326,7 +1326,7 @@
   <!-- PIN 잠금 / 초기 연결 화면 -->
   <div id="auth-overlay" class="auth-overlay">
     <div class="auth-card">
-      <span class="auth-badge">Flashcard V3.0.4</span>
+      <span class="auth-badge">Flashcard V3.0.5</span>
       <div>
         <div class="auth-title">내 단어장 잠금 해제</div>
         <div class="auth-desc">처음 1회만 연결 정보와 PIN을 입력하면 이 기기에 안전하게 기억됩니다.</div>
@@ -1593,13 +1593,18 @@
   <div id="settings-modal" class="modal-backdrop centered">
     <div class="modal-sheet">
       <div class="modal-header">
-        <span class="modal-title">설정 · Flashcard V3.0.4</span>
+        <span class="modal-title">설정 · Flashcard V3.0.5</span>
         <button type="button" class="modal-close-btn" data-close="settings-modal">✕</button>
       </div>
 
       <div class="setting-row">
-        <span>현재 감지된 TTS 음성</span>
+        <span>현재 TTS 음성</span>
         <span id="tts-voice-info" style="font-size:11px; color:var(--accent); text-align:right;">확인 중...</span>
+      </div>
+
+      <div class="setting-row" id="tts-voice-picker-row" style="display:none;">
+        <span>음성 직접 선택</span>
+        <select id="tts-voice-select" class="setting-select" style="max-width:190px;"></select>
       </div>
 
       <div class="setting-row" id="es-accent-row" style="display:none;">
@@ -1617,9 +1622,9 @@
 
   <script>
     /* =========================================================================
-       Flashcard V3.0.4 — 통합 다국어·경량 SRS·PIN 인증 플래시카드
+       Flashcard V3.0.5 — 통합 다국어·경량 SRS·PIN 인증 플래시카드
        ========================================================================= */
-    const APP_VERSION = "3.0.4";
+    const APP_VERSION = "3.0.5";
     // GAS 웹앱 배포 후 URL을 여기에 넣어두면 새 기기에서 PIN만 입력하면 됩니다.
     // 비워두면 첫 접속 화면에서 URL + PIN을 함께 입력받아 기기에 저장합니다.
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzF1Oe5lEoo-sLksVfMD7kvj6ChcGeZHAxcD6ie0KIHIGtv23tcHOKCuGR6QagpPopU/exec";
@@ -1634,6 +1639,7 @@
       lastLang: "FC_V3_LAST_LANG",
       config: "FC_V3_CONFIG",
       esAccent: "FC_V3_ES_ACCENT",
+      voicePrefix: "FC_V3_VOICE_",
       cardsPrefix: "FC_V3_CARDS_",
       prefsPrefix: "FC_V3_PREFS_"
     };
@@ -1942,29 +1948,44 @@
       window.speechSynthesis.onvoiceschanged = refreshVoices;
     }
 
-    function selectBestVoice(targetLang) {
+    function getCandidateVoices(targetLang) {
       if (!availableVoices.length && "speechSynthesis" in window) {
         availableVoices = window.speechSynthesis.getVoices() || [];
       }
-      if (!availableVoices.length) return null;
+      if (!availableVoices.length) return [];
 
-      const normTarget = targetLang.toLowerCase().replace("_", "-");
+      const normTarget = targetLang.toLowerCase().replace(/_/g, "-");
       const baseLang = normTarget.split("-")[0];
 
-      // zh-TW는 zh-CN 혼입을 막기 위해 대만/번체 계열만 엄격히 우선 필터
       let candidates = availableVoices.filter(v => {
-        const vLang = (v.lang || "").toLowerCase().replace("_", "-");
+        const vLang = (v.lang || "").toLowerCase().replace(/_/g, "-");
+        const vName = (v.name || "").toLowerCase();
+
         if (normTarget === "zh-tw") {
-          return vLang === "zh-tw" || vLang.includes("hant") || /taiwan|meijia|mei-jia|hsiaochen|yunjhe|yating|han/i.test(v.name || "");
+          // 홍콩 광둥어(yue/hk), 마카오(mo), 중국 본토(cn), 싱가포르(sg) 명시적 제외
+          if (
+            vLang.includes("yue") ||
+            /[-_](hk|mo|cn|sg)\b/.test(vLang) ||
+            /광둥|홍콩|cantonese|hong\s*kong|普通话|中国大陆|mainland/.test(vName)
+          ) {
+            return false;
+          }
+          // 대만 표준어(zh-TW, cmn-TW, zh-Hant-TW 등)만 엄격 매칭
+          return (
+            /^(zh|cmn)(-[a-z0-9#]+)*-tw\b/.test(vLang) ||
+            /대만|臺灣|台灣|taiwan|meijia|mei-jia|hsiaochen|yunjhe|yating|hanhan/.test(vName)
+          );
         }
-        return vLang === normTarget;
+
+        return vLang === normTarget || vLang.startsWith(normTarget + "-");
       });
 
       if (candidates.length === 0 && normTarget !== "zh-tw") {
-        candidates = availableVoices.filter(v => (v.lang || "").toLowerCase().startsWith(baseLang + "-") || (v.lang || "").toLowerCase() === baseLang);
+        candidates = availableVoices.filter(v => {
+          const vLang = (v.lang || "").toLowerCase().replace(/_/g, "-");
+          return vLang === baseLang || vLang.startsWith(baseLang + "-");
+        });
       }
-
-      if (candidates.length === 0) return null;
 
       const scoreVoice = (v) => {
         const name = (v.name || "").toLowerCase();
@@ -1973,12 +1994,24 @@
         if (name.includes("premium") || name.includes("enhanced")) score += 45;
         if (name.includes("google")) score += 35;
         if (name.includes("microsoft")) score += 25;
-        if (/meijia|mei-jia|hsiaochen|monica|paulina|elvira|alvaro/i.test(name)) score += 30;
+        if (/meijia|mei-jia|hsiaochen|yunjhe|monica|paulina|elvira|alvaro/.test(name)) score += 30;
         if (!v.localService) score += 10;
         return score;
       };
 
       candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      return candidates;
+    }
+
+    function selectBestVoice(targetLang) {
+      const candidates = getCandidateVoices(targetLang);
+      if (candidates.length === 0) return null;
+
+      const savedName = localStorage.getItem(STORAGE_KEYS.voicePrefix + currentLang) || "";
+      if (savedName) {
+        const custom = candidates.find(v => v.name === savedName);
+        if (custom) return custom;
+      }
       return candidates[0];
     }
 
@@ -1986,21 +2019,49 @@
       if (!("speechSynthesis" in window)) return false;
       const cfg = getCurrentConfig();
       const lang = getEffectiveTtsLang(cfg);
-      if (availableVoices.length === 0) return true; // 일부 모바일은 speak 시점에 로드
-      return selectBestVoice(lang) !== null;
+      if (availableVoices.length === 0) return true;
+      return selectBestVoice(lang) !== null || lang === "zh-TW";
     }
 
     function updateTtsInfoUI() {
       const el = $("tts-voice-info");
+      const pickerRow = $("tts-voice-picker-row");
+      const picker = $("tts-voice-select");
       if (!el) return;
       if (!("speechSynthesis" in window)) {
         el.textContent = "브라우저 TTS 미지원";
+        if (pickerRow) pickerRow.style.display = "none";
         return;
       }
       const cfg = getCurrentConfig();
       const lang = getEffectiveTtsLang(cfg);
+      const candidates = getCandidateVoices(lang);
       const voice = selectBestVoice(lang);
-      el.textContent = voice ? `${voice.name} (${voice.lang})` : `${lang} 전용 보이스 미설치`;
+
+      el.textContent = voice
+        ? `${voice.name} (${voice.lang})`
+        : `시스템 기본 (${lang})`;
+
+      if (pickerRow && picker) {
+        if (candidates.length >= 2) {
+          const savedName = localStorage.getItem(STORAGE_KEYS.voicePrefix + currentLang) || "";
+          picker.innerHTML = "";
+          const autoOpt = document.createElement("option");
+          autoOpt.value = "";
+          autoOpt.textContent = `자동 추천 (${candidates[0].name})`;
+          picker.appendChild(autoOpt);
+          candidates.forEach(v => {
+            const opt = document.createElement("option");
+            opt.value = v.name;
+            opt.textContent = `${v.name} (${v.lang})`;
+            picker.appendChild(opt);
+          });
+          picker.value = candidates.some(v => v.name === savedName) ? savedName : "";
+          pickerRow.style.display = "flex";
+        } else {
+          pickerRow.style.display = "none";
+        }
+      }
     }
 
     function playTTS(text) {
@@ -2012,11 +2073,6 @@
       const cfg = getCurrentConfig();
       const lang = getEffectiveTtsLang(cfg);
       const bestVoice = selectBestVoice(lang);
-
-      if (availableVoices.length > 0 && !bestVoice) {
-        showToast(`기기에 ${cfg.label}(${lang}) TTS 음성이 설치되어 있지 않습니다.`);
-        return;
-      }
 
       window.speechSynthesis.cancel();
       setTimeout(() => {
@@ -3016,8 +3072,17 @@
 
     $("es-accent-select").addEventListener("change", (e) => {
       localStorage.setItem(STORAGE_KEYS.esAccent, e.target.value);
+      localStorage.removeItem(STORAGE_KEYS.voicePrefix + currentLang);
       updateTtsInfoUI();
       showToast(`스페인어 발음: ${e.target.value}`);
+    });
+
+    $("tts-voice-select").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (val) localStorage.setItem(STORAGE_KEYS.voicePrefix + currentLang, val);
+      else localStorage.removeItem(STORAGE_KEYS.voicePrefix + currentLang);
+      updateTtsInfoUI();
+      showToast("TTS 음성이 변경되었습니다.");
     });
 
     $("sync-now-btn").addEventListener("click", () => {
