@@ -22,13 +22,13 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 ---
 
 ## 3. 진행 요약 (TW + ES 공용 일러스트 기준)
-* **완료**: **19장** (`white_rice`, `apple`, `menu`, `water`, `egg`, `fried_egg`, `chopsticks`, `cup`, `straw`, `waiter`, `spoon`, `bowl`, `beef_noodle_soup`, `beef_tripe_noodle`, `braised_pork_dry_noodle`, `sesame_paste_noodle`, `boiled_dumpling`, `dumpling_soup`, `beef_soup`)
-* **남은 생성 대상**: **103장** (`TW` 62장 + `ES` 신규 41장)
+* **완료**: **29장** (`white_rice`, `apple`, `menu`, `water`, `egg`, `fried_egg`, `chopsticks`, `cup`, `straw`, `waiter`, `spoon`, `bowl`, `beef_noodle_soup`, `beef_tripe_noodle`, `braised_pork_dry_noodle`, `sesame_paste_noodle`, `boiled_dumpling`, `dumpling_soup`, `beef_soup`, `beef_tripe_soup`, `wide_noodle`, `thin_noodle`, `soup`, `pork`, `chicken`, `lamb`, `oyster`, `tofu`, `cilantro`)
+* **남은 생성 대상**: **93장** (`TW` 52장 + `ES` 신규 41장)
 * **제외 (텍스트 카드 유지)**: `TW` 동사·형용사·조리법 13개, `ES` 동사·조리·주문 표현 10개(`reservar`, `asar`, `freír`, `a la plancha`, `hervir`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`)
 
 ---
 
-## 4. 완료된 이미지 (19장)
+## 4. 완료된 이미지 (29장)
 - [x] `tw_0001` | `apple.jpg` | 蘋果 (사과) *(TW·ES 공용)*
 - [x] `tw_0002` | `egg.jpg` | 雞蛋 (달걀) *(TW·ES 공용)*
 - [x] `tw_0003` | `fried_egg.jpg` | 荷包蛋 (달걀 프라이) *(TW·ES 공용)*
@@ -44,26 +44,24 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 - [x] `tw_0017` | `boiled_dumpling.jpg` | 水餃 (물만두)
 - [x] `tw_0018` | `dumpling_soup.jpg` | 湯餃 (만두탕/탕교)
 - [x] `tw_0019` | `beef_soup.jpg` | 牛肉湯 (우육탕)
+- [x] `tw_0020` | `beef_tripe_soup.jpg` | 牛雜湯 (우잡탕)
+- [x] `tw_0021` | `wide_noodle.jpg` | 寬麵 (넓은 면)
+- [x] `tw_0022` | `thin_noodle.jpg` | 細麵 (얇은 면)
+- [x] `tw_0023` | `soup.jpg` | 湯 (국물/탕 요리) *(TW·ES 공용)*
+- [x] `tw_0029` | `pork.jpg` | 豬肉 (돼지고기) *(TW·ES 공용)*
+- [x] `tw_0030` | `chicken.jpg` | 雞肉 (닭고기) *(TW·ES 공용)*
+- [x] `tw_0031` | `lamb.jpg` | 羊肉 (양고기) *(TW·ES 공용)*
+- [x] `tw_0032` | `oyster.jpg` | 蚵仔 (굴)
+- [x] `tw_0033` | `tofu.jpg` | 豆腐 (두부)
 - [x] `tw_0042` | `spoon.jpg` | 湯匙 (숟가락) *(TW·ES 공용)*
 - [x] `tw_0043` | `bowl.jpg` | 碗 (밥공기/그릇)
 - [x] `tw_0044` | `cup.jpg` | 杯子 (컵)
 - [x] `tw_0045` | `straw.jpg` | 吸管 (빨대)
+- [x] `tw_0046` | `cilantro.jpg` | 香菜 (고수) *(TW·ES 공용)*
 
 ---
 
-## 5. 남은 생성 체크리스트 (103장)
-
-### 배치 3 (10장 — 국물·면·식재료)
-- [ ] `tw_0020` | `beef_tripe_soup` | 牛雜湯 (우잡탕) — 소 내장과 생강채·파가 듬뿍 들어간 맑은 대만식 우잡탕
-- [ ] `tw_0021` | `wide_noodle` | 寬麵 (넓은 면) — 젓가락으로 들어 올린 굵고 납작한 칼국수 스타일의 넓은 생면/국수
-- [ ] `tw_0022` | `thin_noodle` | 細麵 (얇은 면) — 젓가락으로 들어 올린 가늘고 섬세한 얇은 국수 면발
-- [ ] `tw_0023` | `soup` | 湯 (국물/탕 요리) — 김이 모락모락 나는 맑은 황금빛 육수에 파와 채소가 떠 있는 따뜻한 국 그릇
-- [ ] `tw_0029` | `pork` | 豬肉 (돼지고기) — 나무 도마 위에 정갈하게 손질된 신선한 분홍빛 돼지고기 삼겹/안심 덩어리와 허브
-- [ ] `tw_0030` | `chicken` | 雞肉 (닭고기) — 접시에 정갈하게 담긴 먹음직스럽게 조리된/손질된 부드러운 닭고기
-- [ ] `tw_0031` | `lamb` | 羊肉 (양고기) — 얇게 썬 신선한 양고기 슬라이스 또는 따뜻한 냄비 옆 양고기 접시
-- [ ] `tw_0032` | `oyster` | 蚵仔 (굴) — 얼음과 레몬 조각을 곁들인 그릇에 담긴 탱글탱글한 대만산 작은 생굴
-- [ ] `tw_0033` | `tofu` | 豆腐 (두부) — 깔끔한 사각형으로 썰어 접시에 올린 하얗고 부드러운 두부 블록
-- [ ] `tw_0046` | `cilantro` | 香菜 (고수) — 물방울이 맺힌 신선하고 푸릇한 고수 잎 한 다발이 나무 테이블 위에 놓인 구도
+## 5. 남은 생성 체크리스트 (93장)
 
 ### 배치 4 (10장 — 대표 식사 & 반찬)
 - [ ] `tw_0034` | `fried_rice` | 炒飯 (볶음밥) — 계란·파·새우가 어우러져 고슬고슬하고 황금빛 윤기가 도는 볶음밥 한 접시
