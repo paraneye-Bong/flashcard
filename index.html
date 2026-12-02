@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#faf8f5">
-  <title>플래시카드 V3.0.5</title>
+  <title>플래시카드 V3.0.6</title>
   <style>
     :root {
       --bg-page: #faf8f5;
@@ -410,6 +410,12 @@
       line-height: 1.1;
     }
 
+    .front-level-badge.is-hidden-badge {
+      color: #fca5a5;
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
     /* ----- 카드 뒷면 ----- */
     .card-back {
       transform: rotateY(180deg);
@@ -468,7 +474,12 @@
     .prof-btn.active-4 { background: #0d9488; color: #fff; border-color: #0d9488; }
     .prof-btn.active-5 { background: #eab308; color: #18181b; border-color: #eab308; font-weight: 800; }
 
-    .reset-level-btn {
+    .card-more-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .more-menu-btn {
       width: 30px;
       height: 30px;
       background: transparent;
@@ -479,12 +490,65 @@
       cursor: pointer;
       border-radius: 50%;
       color: var(--text-muted);
-      font-size: 15px;
-      font-weight: 700;
-      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1;
+      transition: background 0.15s, color 0.15s;
     }
 
-    .reset-level-btn:active { background: var(--surface-soft); color: var(--text-main); }
+    .more-menu-btn:active,
+    .more-menu-btn.is-open {
+      background: var(--surface-soft);
+      color: var(--text-main);
+    }
+
+    .card-more-popover {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      z-index: 45;
+      min-width: 158px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(24, 24, 27, 0.16);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-more-popover.open { display: flex; }
+
+    .more-pop-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background 0.12s;
+    }
+
+    .more-pop-item:hover,
+    .more-pop-item:active { background: var(--surface-soft); }
+
+    .more-pop-item.danger { color: var(--danger-text); }
+    .more-pop-item.danger:hover,
+    .more-pop-item.danger:active { background: var(--danger-bg); }
+
+    .more-pop-item.restore { color: var(--accent); font-weight: 700; }
+    .more-pop-item.restore:hover,
+    .more-pop-item.restore:active { background: var(--accent-soft); }
 
     /* 단어/발음/예문 중앙 섹션 (오버플로우 시 상단 잘림 방지 안전 중앙 정렬) */
     .word-section {
@@ -1254,7 +1318,7 @@
       top: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: rgba(24, 24, 27, 0.9);
+      background: rgba(24, 24, 27, 0.92);
       color: #ffffff;
       padding: 9px 16px;
       border-radius: var(--radius-pill);
@@ -1264,13 +1328,34 @@
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
       z-index: 300;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show.has-action { pointer-events: auto; }
+
+    .toast-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toast-action-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toast-action-btn:active { background: rgba(255, 255, 255, 0.3); }
 
     .setting-row {
       display: flex;
@@ -1326,7 +1411,7 @@
   <!-- PIN 잠금 / 초기 연결 화면 -->
   <div id="auth-overlay" class="auth-overlay">
     <div class="auth-card">
-      <span class="auth-badge">Flashcard V3.0.5</span>
+      <span class="auth-badge">Flashcard V3.0.6</span>
       <div>
         <div class="auth-title">내 단어장 잠금 해제</div>
         <div class="auth-desc">처음 1회만 연결 정보와 PIN을 입력하면 이 기기에 안전하게 기억됩니다.</div>
@@ -1424,7 +1509,13 @@
               <button type="button" class="prof-btn" data-level="3">3</button>
               <button type="button" class="prof-btn" data-level="4">4</button>
               <button type="button" class="prof-btn" data-level="5">5</button>
-              <button type="button" class="reset-level-btn" id="reset-level-btn" title="숙련도 초기화">↺</button>
+              <div class="card-more-wrap" id="card-more-wrap">
+                <button type="button" class="more-menu-btn" id="card-more-btn" title="카드 관리 (초기화 / 숨김)" aria-haspopup="true" aria-expanded="false">⋯</button>
+                <div class="card-more-popover" id="card-more-popover" role="menu">
+                  <button type="button" class="more-pop-item" id="menu-reset-level" role="menuitem">↺ 숙련도 초기화</button>
+                  <button type="button" class="more-pop-item danger" id="menu-toggle-hide" role="menuitem">🙈 이 단어 숨기기</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1556,6 +1647,7 @@
           <button type="button" class="choice-chip" data-status="new">새 단어 (Lv.0)</button>
           <button type="button" class="choice-chip" data-status="weak">취약 단어 (Lv.1~2)</button>
           <button type="button" class="choice-chip" data-status="all">전체 보기</button>
+          <button type="button" class="choice-chip" data-status="hidden" id="status-chip-hidden">숨긴 단어</button>
         </div>
       </div>
 
@@ -1593,7 +1685,7 @@
   <div id="settings-modal" class="modal-backdrop centered">
     <div class="modal-sheet">
       <div class="modal-header">
-        <span class="modal-title">설정 · Flashcard V3.0.5</span>
+        <span class="modal-title">설정 · Flashcard V3.0.6</span>
         <button type="button" class="modal-close-btn" data-close="settings-modal">✕</button>
       </div>
 
@@ -1622,9 +1714,9 @@
 
   <script>
     /* =========================================================================
-       Flashcard V3.0.5 — 통합 다국어·경량 SRS·PIN 인증 플래시카드
+       Flashcard V3.0.6 — 통합 다국어·경량 SRS·이미지 프리로드·단어 숨김 지원
        ========================================================================= */
-    const APP_VERSION = "3.0.5";
+    const APP_VERSION = "3.0.6";
     // GAS 웹앱 배포 후 URL을 여기에 넣어두면 새 기기에서 PIN만 입력하면 됩니다.
     // 비워두면 첫 접속 화면에서 URL + PIN을 함께 입력받아 기기에 저장합니다.
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzF1Oe5lEoo-sLksVfMD7kvj6ChcGeZHAxcD6ie0KIHIGtv23tcHOKCuGR6QagpPopU/exec";
@@ -1690,10 +1782,16 @@
     let currentQuizMode = "mix";
 
     // 필터 상태
-    let filterStatus = "due"; // "due" | "new" | "weak" | "all"
+    let filterStatus = "due"; // "due" | "new" | "weak" | "all" | "hidden"
     let filterType = "ALL";   // "ALL" | "word" | "sentence"
     let filterCategory = "ALL";
     let draftFilter = { status: "due", type: "ALL", category: "ALL" };
+
+    // 이미지 프리로드 & 메모리 캐시 (imageKey -> resolved URL | null)
+    const imgResolvedCache = new Map();
+    const imgInflight = new Map();
+    const imgBitmapKeepAlive = new Map();
+    const MAX_BITMAP_CACHE = 45;
 
     // 퀴즈 상태
     let quizList = [];
@@ -1755,6 +1853,10 @@
     const exampleKoHint = $("example-ko-hint");
     const memoInput = $("memo-input");
     const saveStatus = $("save-status");
+    const cardMoreBtn = $("card-more-btn");
+    const cardMorePopover = $("card-more-popover");
+    const menuResetLevel = $("menu-reset-level");
+    const menuToggleHide = $("menu-toggle-hide");
 
     const quizContainer = $("quiz-container");
     const quizIntroView = $("quiz-intro-view");
@@ -1774,11 +1876,37 @@
     const nextBtn = $("next-btn");
 
     /* ================= 유틸리티 ================= */
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
+    function isCardHidden(card) {
+      return Number(card && card.level) === -1;
+    }
+
+    function showToast(msg, options = null) {
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+      toastEl.innerHTML = "";
+      const span = document.createElement("span");
+      span.className = "toast-text";
+      span.textContent = msg;
+      toastEl.appendChild(span);
+
+      const hasAction = Boolean(options && options.actionLabel && typeof options.onAction === "function");
+      toastEl.classList.toggle("has-action", hasAction);
+      if (hasAction) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-action-btn";
+        btn.textContent = options.actionLabel;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          clearTimeout(toastTimer);
+          toastEl.classList.remove("show", "has-action");
+          options.onAction();
+        });
+        toastEl.appendChild(btn);
+      }
+
+      toastEl.classList.add("show");
+      const duration = (options && options.duration) ? options.duration : (hasAction ? 4200 : 1800);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show", "has-action"), duration);
     }
 
     function setLoading(show, msg) {
@@ -2271,7 +2399,7 @@
 
     async function switchLanguage(langCode) {
       if (langCode === currentLang) return;
-      await flushPendingMemo();
+      flushPendingMemo();
 
       currentLang = langCode;
       localStorage.setItem(STORAGE_KEYS.lastLang, currentLang);
@@ -2313,10 +2441,12 @@
 
     /* ================= 필터 & 경량 SRS 세션 엔진 ================= */
     function getFilteredPool(status = filterStatus, type = filterType, cat = filterCategory) {
-      const today = getTodayStr();
       return allCards.filter(c => {
         if (type !== "ALL" && (c.type || "word") !== type) return false;
         if (cat !== "ALL" && !parseTags(c.category).includes(cat)) return false;
+        const hidden = isCardHidden(c);
+        if (status === "hidden") return hidden;
+        if (hidden) return false; // 기본 학습·퀴즈 풀에서는 숨긴 단어 자동 제외
         const lvl = Number(c.level || 0);
         if (status === "new") return lvl === 0;
         if (status === "weak") return lvl === 1 || lvl === 2;
@@ -2324,11 +2454,15 @@
       });
     }
 
+    function countHiddenCards() {
+      return allCards.filter(isCardHidden).length;
+    }
+
     function countDueCards(pool) {
       const today = getTodayStr();
       return pool.filter(c => {
         const lvl = Number(c.level || 0);
-        if (lvl === 0) return false;
+        if (lvl <= 0) return false;
         return !c.nextReview || c.nextReview <= today;
       }).length;
     }
@@ -2346,10 +2480,10 @@
       const selected = [];
       const temp = [...pool];
       while (temp.length > 0 && selected.length < limit) {
-        const totalW = temp.reduce((sum, item) => sum + Math.max(1, 6 - Number(item.level || 0)), 0);
+        const totalW = temp.reduce((sum, item) => sum + Math.max(1, 6 - Math.max(0, Number(item.level || 0))), 0);
         let r = Math.random() * totalW;
         for (let i = 0; i < temp.length; i++) {
-          r -= Math.max(1, 6 - Number(temp[i].level || 0));
+          r -= Math.max(1, 6 - Math.max(0, Number(temp[i].level || 0)));
           if (r <= 0) {
             selected.push(temp[i]);
             temp.splice(i, 1);
@@ -2362,7 +2496,10 @@
 
     function buildSession(prevFirstId = null) {
       const pool = getFilteredPool();
-      if (pool.length <= SESSION_SIZE) {
+      if (filterStatus === "hidden") {
+        // 숨긴 단어 보기에서는 전체 숨긴 목록을 그대로 순회해 쉽게 복원할 수 있도록 제공
+        sessionCards = pool.map(c => ({ ...c }));
+      } else if (pool.length <= SESSION_SIZE) {
         sessionCards = shuffleArray(pool).map(c => ({ ...c }));
       } else if (filterStatus === "due") {
         const today = getTodayStr();
@@ -2408,10 +2545,11 @@
       if (prevFirstId && sessionCards.length > 1 && String(sessionCards[0].id) === String(prevFirstId)) {
         sessionCards.push(sessionCards.shift());
       }
+      preloadSessionImages(0);
     }
 
     function hasSentenceCards() {
-      return allCards.some(c => (c.type || "word") === "sentence");
+      return allCards.some(c => !isCardHidden(c) && (c.type || "word") === "sentence");
     }
 
     function updateScopeSummary() {
@@ -2419,12 +2557,12 @@
         filterType = "ALL";
       }
       const pool = getFilteredPool();
-      const statusMap = { due: "오늘 복습", new: "새 단어", weak: "취약 단어", all: "전체" };
+      const statusMap = { due: "오늘 복습", new: "새 단어", weak: "취약 단어", all: "전체", hidden: "숨긴 단어" };
       const typeMap = { ALL: "", word: " · 단어", sentence: " · 문장" };
       const catLabel = filterCategory === "ALL" ? "전체" : filterCategory;
       const dueCnt = countDueCards(pool);
 
-      let summary = `${catLabel} · ${statusMap[filterStatus]}${typeMap[filterType]}`;
+      let summary = `${catLabel} · ${statusMap[filterStatus] || "전체"}${typeMap[filterType]}`;
       if (filterStatus === "due" && dueCnt > 0) summary += ` (${dueCnt})`;
 
       scopeSummaryText.textContent = summary;
@@ -2436,6 +2574,102 @@
       buildSession();
       currentIndex = 0;
       renderCard(0);
+    }
+
+    /* ================= 이미지 프리로드 & 메모리 캐시 ================= */
+    function rememberDecodedBitmap(key, imgObj) {
+      if (imgBitmapKeepAlive.has(key)) {
+        imgBitmapKeepAlive.delete(key);
+      }
+      imgBitmapKeepAlive.set(key, imgObj);
+      if (imgBitmapKeepAlive.size > MAX_BITMAP_CACHE) {
+        const oldestKey = imgBitmapKeepAlive.keys().next().value;
+        imgBitmapKeepAlive.delete(oldestKey);
+      }
+    }
+
+    function preloadImageKey(imageKey) {
+      const key = String(imageKey || "").trim();
+      if (!key) return Promise.resolve(null);
+      if (imgResolvedCache.has(key)) {
+        return Promise.resolve(imgResolvedCache.get(key));
+      }
+      if (imgInflight.has(key)) {
+        return imgInflight.get(key);
+      }
+
+      const promise = new Promise((resolve) => {
+        let extIdx = 0;
+        const tryNext = () => {
+          if (extIdx >= IMG_EXTS.length) {
+            imgResolvedCache.set(key, null);
+            imgInflight.delete(key);
+            resolve(null);
+            return;
+          }
+          const url = `${IMG_BASE}${encodeURIComponent(key)}.${IMG_EXTS[extIdx++]}`;
+          const img = new Image();
+          img.decoding = "async";
+          img.onload = () => {
+            const finalize = () => {
+              imgResolvedCache.set(key, url);
+              rememberDecodedBitmap(key, img);
+              imgInflight.delete(key);
+              resolve(url);
+            };
+            if (typeof img.decode === "function") {
+              img.decode().then(finalize, finalize);
+            } else {
+              finalize();
+            }
+          };
+          img.onerror = () => {
+            tryNext();
+          };
+          img.src = url;
+        };
+        tryNext();
+      });
+
+      imgInflight.set(key, promise);
+      return promise;
+    }
+
+    function preloadSessionImages(anchorIndex = 0) {
+      if (!sessionCards.length) return;
+      // 인접 카드(현재, +1, +2, +3, -1) 최우선 선행 디코딩
+      const priorityIndices = [anchorIndex, anchorIndex + 1, anchorIndex + 2, anchorIndex + 3, anchorIndex - 1];
+      const seen = new Set();
+
+      priorityIndices.forEach(idx => {
+        if (idx >= 0 && idx < sessionCards.length) {
+          const key = sessionCards[idx] && sessionCards[idx].imageKey;
+          if (key && !seen.has(key)) {
+            seen.add(key);
+            preloadImageKey(key);
+          }
+        }
+      });
+
+      // 나머지 세션 이미지도 유휴 시 백그라운드로 미리 디코딩
+      const restKeys = [];
+      for (let i = 0; i < sessionCards.length; i++) {
+        const key = sessionCards[i] && sessionCards[i].imageKey;
+        if (key && !seen.has(key) && !imgResolvedCache.has(key)) {
+          seen.add(key);
+          restKeys.push(key);
+        }
+      }
+      if (restKeys.length > 0) {
+        const runBg = () => {
+          restKeys.forEach(k => preloadImageKey(k));
+        };
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(runBg, { timeout: 1200 });
+        } else {
+          setTimeout(runBg, 180);
+        }
+      }
     }
 
     /* ================= 카드 렌더링 (그림+오버레이 vs 정식 텍스트 카드) ================= */
@@ -2455,52 +2689,88 @@
 
     function renderFrontVisual(data) {
       const cardId = String(data.id);
+      const key = String(data.imageKey || "").trim();
       cardImage.onload = null;
       cardImage.onerror = null;
 
-      if (!data.imageKey) {
+      if (!key) {
         showTextCardFront(data);
         return;
       }
 
-      // 기본으로 텍스트 카드가 보이다가, 실제 이미지 로드 성공 시 그림+오버레이로 자연스럽게 전환
-      showTextCardFront(data);
       overlayMeaningText.textContent = data.meaning ? String(data.meaning).trim() : (data.word || "");
       overlayGrammarSub.textContent = data.grammar || "";
       frontMeaningOverlay.classList.toggle("is-hidden", !showFrontMeaningOverlay);
 
-      let extIdx = 0;
-      const tryNextExt = () => {
-        if (extIdx >= IMG_EXTS.length) {
-          // 아직 이미지가 생성되지 않았으면 정식 텍스트 카드 그대로 유지
-          return;
+      // 이미 로드 확인된 imageKey는 텍스트 카드를 거치지 않고 그림 레이어 유지한 채 즉시 교체
+      if (imgResolvedCache.has(key)) {
+        const cachedUrl = imgResolvedCache.get(key);
+        if (cachedUrl) {
+          if (cardImage.getAttribute("src") !== cachedUrl) {
+            cardImage.src = cachedUrl;
+          }
+          frontTextCard.style.display = "none";
+          frontImageLayer.style.display = "block";
+        } else {
+          showTextCardFront(data);
         }
-        const url = `${IMG_BASE}${encodeURIComponent(data.imageKey)}.${IMG_EXTS[extIdx++]}`;
-        cardImage.onload = () => {
-          const cur = sessionCards[currentIndex];
-          if (cur && String(cur.id) === cardId) {
-            frontTextCard.style.display = "none";
-            frontImageLayer.style.display = "block";
-          }
-        };
-        cardImage.onerror = () => {
-          const cur = sessionCards[currentIndex];
-          if (cur && String(cur.id) === cardId) {
-            tryNextExt();
-          }
-        };
-        cardImage.src = url;
-      };
+        return;
+      }
 
-      tryNextExt();
+      // 최초 로드 전에는 텍스트 카드로 표시하다가 프리로드/디코딩 완료 시 그림 레이어로 전환
+      showTextCardFront(data);
+      preloadImageKey(key).then(url => {
+        const cur = sessionCards[currentIndex];
+        if (!cur || String(cur.id) !== cardId) return;
+        if (url) {
+          if (cardImage.getAttribute("src") !== url) {
+            cardImage.src = url;
+          }
+          frontTextCard.style.display = "none";
+          frontImageLayer.style.display = "block";
+        }
+      });
+    }
+
+    /* ================= 카드 뒷면 더보기(⋯) 메뉴 & 숨김/복원 ================= */
+    function closeCardMoreMenu() {
+      cardMorePopover.classList.remove("open");
+      cardMoreBtn.classList.remove("is-open");
+      cardMoreBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleCardMoreMenu() {
+      const willOpen = !cardMorePopover.classList.contains("open");
+      if (willOpen) {
+        const cur = sessionCards[currentIndex];
+        const hidden = isCardHidden(cur);
+        menuResetLevel.style.display = hidden ? "none" : "flex";
+        menuToggleHide.textContent = hidden ? "↩️ 숨김 해제 (복원)" : "🙈 이 단어 숨기기";
+        menuToggleHide.classList.toggle("danger", !hidden);
+        menuToggleHide.classList.toggle("restore", hidden);
+        cardMorePopover.classList.add("open");
+        cardMoreBtn.classList.add("is-open");
+        cardMoreBtn.setAttribute("aria-expanded", "true");
+      } else {
+        closeCardMoreMenu();
+      }
     }
 
     function renderCard(index) {
+      closeCardMoreMenu();
+
       if (sessionCards.length === 0) {
+        cardEl.classList.add("no-transition");
+        cardEl.classList.remove("is-flipped");
+        void cardEl.offsetHeight;
+        cardEl.classList.remove("no-transition");
+
         frontImageLayer.style.display = "none";
         frontTextCard.style.display = "flex";
-        frontTypePill.textContent = "비어 있음";
-        frontTextMeaning.textContent = "선택한 조건의 단어가 없습니다";
+        frontTypePill.textContent = filterStatus === "hidden" ? "숨긴 단어" : "비어 있음";
+        frontTextMeaning.textContent = filterStatus === "hidden"
+          ? "숨긴 단어가 없습니다"
+          : "선택한 조건의 단어가 없습니다";
         frontTextMeaning.classList.add("is-long");
         frontCatBadge.style.display = "none";
         frontLevelBadge.style.display = "none";
@@ -2520,6 +2790,7 @@
       cardEl.classList.remove("no-transition");
 
       renderFrontVisual(data);
+      preloadSessionImages(index);
 
       // 앞면 카테고리 뱃지
       const tags = parseTags(data.category);
@@ -2553,7 +2824,7 @@
         readingBox.style.display = "none";
       }
 
-      // 문법 & 복습일 태그
+      // 문법 & 복습일(또는 숨김) 태그
       if (data.grammar) {
         backGrammarTag.textContent = data.grammar;
         backGrammarTag.style.display = "inline-block";
@@ -2561,7 +2832,10 @@
         backGrammarTag.style.display = "none";
       }
 
-      if (data.nextReview) {
+      if (isCardHidden(data)) {
+        backReviewTag.textContent = "숨김됨";
+        backReviewTag.style.display = "inline-block";
+      } else if (data.nextReview) {
         backReviewTag.textContent = `복습 ${data.nextReview.slice(5)}`;
         backReviewTag.style.display = "inline-block";
       } else {
@@ -2597,7 +2871,19 @@
     }
 
     function updateLevelUI(level) {
-      const lvl = Math.max(0, Math.min(5, Number(level || 0)));
+      const raw = Number(level || 0);
+      if (raw === -1) {
+        frontLevelBadge.textContent = "숨김";
+        frontLevelBadge.classList.add("is-hidden-badge");
+        frontLevelBadge.style.display = "block";
+        document.querySelectorAll(".prof-btn").forEach(btn => {
+          btn.className = "prof-btn";
+        });
+        return;
+      }
+
+      const lvl = Math.max(0, Math.min(5, raw));
+      frontLevelBadge.classList.remove("is-hidden-badge");
       if (lvl > 0) {
         frontLevelBadge.textContent = "●".repeat(lvl);
         frontLevelBadge.style.display = "block";
@@ -2617,7 +2903,8 @@
       const cur = sessionCards[currentIndex];
       if (!cur) return;
 
-      const nextReview = calcNextReview(newLevel);
+      const wasHidden = isCardHidden(cur);
+      const nextReview = newLevel === -1 ? "" : calcNextReview(newLevel);
       cur.level = newLevel;
       cur.nextReview = nextReview;
 
@@ -2627,16 +2914,23 @@
         orig.nextReview = nextReview;
       }
 
-      updateLevelUI(newLevel);
-      if (nextReview) {
-        backReviewTag.textContent = `복습 ${nextReview.slice(5)}`;
-        backReviewTag.style.display = "inline-block";
-      } else {
-        backReviewTag.style.display = "none";
-      }
-
       saveCardsCache(currentLang, allCards);
       updateScopeSummary();
+
+      if (wasHidden && newLevel >= 0 && filterStatus === "hidden") {
+        sessionCards.splice(currentIndex, 1);
+        currentIndex = Math.min(currentIndex, Math.max(0, sessionCards.length - 1));
+        renderCard(currentIndex);
+        showToast(`'${cur.word}' 숨김 해제 (Lv.${newLevel})`);
+      } else {
+        updateLevelUI(newLevel);
+        if (nextReview) {
+          backReviewTag.textContent = `복습 ${nextReview.slice(5)}`;
+          backReviewTag.style.display = "inline-block";
+        } else {
+          backReviewTag.style.display = "none";
+        }
+      }
 
       try {
         await apiPost({ action: "setLevel", lang: currentLang, id: cur.id, level: newLevel, nextReview });
@@ -2645,34 +2939,142 @@
       }
     }
 
-    /* ================= 메모 자동 저장 ================= */
-    async function flushPendingMemo() {
+    function hideCurrentCard() {
+      const cur = sessionCards[currentIndex];
+      if (!cur) return;
+
+      closeCardMoreMenu();
+      flushPendingMemo();
+
+      const targetLang = currentLang;
+      const targetId = String(cur.id);
+      const targetWord = cur.word || cur.meaning || "단어";
+      const prevLevel = Math.max(0, Number(cur.level || 0));
+      const prevNextReview = cur.nextReview || "";
+      const removedIdx = currentIndex;
+      const snapshotCard = { ...cur, level: prevLevel, nextReview: prevNextReview };
+
+      const orig = allCards.find(c => String(c.id) === targetId);
+      if (orig) {
+        orig.level = -1;
+        orig.nextReview = "";
+      }
+      saveCardsCache(targetLang, allCards);
+
+      // 현재 세션에서 제거하고 다음 카드로 자연 전환 (마지막 1장이면 빈 화면 안전 처리)
+      sessionCards.splice(removedIdx, 1);
+      currentIndex = Math.min(removedIdx, Math.max(0, sessionCards.length - 1));
+      updateScopeSummary();
+      renderCard(currentIndex);
+
+      // 백그라운드 시트 동기화
+      apiPost({ action: "setLevel", lang: targetLang, id: targetId, level: -1, nextReview: "" })
+        .catch(err => {
+          if (err && err.message !== "UNAUTHORIZED") showToast("숨김 동기화 실패 (로컬에 저장됨)");
+        });
+
+      showToast(`'${targetWord}' 숨김 처리됨`, {
+        actionLabel: "되돌리기",
+        duration: 4500,
+        onAction: () => {
+          const targetOrig = allCards.find(c => String(c.id) === targetId);
+          if (targetOrig && currentLang === targetLang) {
+            targetOrig.level = prevLevel;
+            targetOrig.nextReview = prevNextReview;
+            saveCardsCache(targetLang, allCards);
+            const insertAt = Math.min(removedIdx, sessionCards.length);
+            sessionCards.splice(insertAt, 0, snapshotCard);
+            currentIndex = insertAt;
+            updateScopeSummary();
+            renderCard(currentIndex);
+          }
+          apiPost({ action: "setLevel", lang: targetLang, id: targetId, level: prevLevel, nextReview: prevNextReview })
+            .catch(() => {});
+          showToast(`'${targetWord}' 숨김을 취소했습니다.`);
+        }
+      });
+    }
+
+    function restoreCurrentCard() {
+      const cur = sessionCards[currentIndex];
+      if (!cur) return;
+
+      closeCardMoreMenu();
+      flushPendingMemo();
+
+      const targetLang = currentLang;
+      const targetId = String(cur.id);
+      const targetWord = cur.word || cur.meaning || "단어";
+
+      cur.level = 0;
+      cur.nextReview = "";
+      const orig = allCards.find(c => String(c.id) === targetId);
+      if (orig) {
+        orig.level = 0;
+        orig.nextReview = "";
+      }
+      saveCardsCache(targetLang, allCards);
+
+      if (filterStatus === "hidden") {
+        sessionCards.splice(currentIndex, 1);
+        currentIndex = Math.min(currentIndex, Math.max(0, sessionCards.length - 1));
+        updateScopeSummary();
+        renderCard(currentIndex);
+      } else {
+        updateScopeSummary();
+        renderCard(currentIndex);
+      }
+
+      apiPost({ action: "setLevel", lang: targetLang, id: targetId, level: 0, nextReview: "" })
+        .catch(err => {
+          if (err && err.message !== "UNAUTHORIZED") showToast("복원 동기화 실패 (로컬에 저장됨)");
+        });
+
+      showToast(`'${targetWord}' 복원되었습니다.`);
+    }
+
+    /* ================= 메모 자동 저장 (비차단 백그라운드 전송) ================= */
+    function flushPendingMemo() {
       if (!memoTimer) return;
       clearTimeout(memoTimer);
       memoTimer = null;
 
       const cur = sessionCards[currentIndex];
       if (!cur) return;
+      const targetLang = currentLang;
+      const targetId = String(cur.id);
       const newMemo = memoInput.value;
-      cur.memo = newMemo;
-      const orig = allCards.find(c => String(c.id) === String(cur.id));
-      if (orig) orig.memo = newMemo;
-      saveCardsCache(currentLang, allCards);
 
-      saveStatus.textContent = "· 저장 중...";
-      try {
-        const res = await apiPost({ action: "saveMemo", lang: currentLang, id: cur.id, memo: newMemo });
-        if (res && res.success) {
-          saveStatus.textContent = "· 저장됨 ✓";
-          saveStatus.style.color = "var(--accent)";
-        } else {
+      cur.memo = newMemo;
+      const orig = allCards.find(c => String(c.id) === targetId);
+      if (orig) orig.memo = newMemo;
+      saveCardsCache(targetLang, allCards);
+
+      const isStillSameCard = () => {
+        const nowCur = sessionCards[currentIndex];
+        return currentLang === targetLang && nowCur && String(nowCur.id) === targetId;
+      };
+
+      if (isStillSameCard()) {
+        saveStatus.textContent = "· 저장 중...";
+      }
+
+      apiPost({ action: "saveMemo", lang: targetLang, id: targetId, memo: newMemo })
+        .then(res => {
+          if (!isStillSameCard()) return;
+          if (res && res.success) {
+            saveStatus.textContent = "· 저장됨 ✓";
+            saveStatus.style.color = "var(--accent)";
+          } else {
+            saveStatus.textContent = "· 저장 실패";
+            saveStatus.style.color = "var(--danger-border)";
+          }
+        })
+        .catch(() => {
+          if (!isStillSameCard()) return;
           saveStatus.textContent = "· 저장 실패";
           saveStatus.style.color = "var(--danger-border)";
-        }
-      } catch (err) {
-        saveStatus.textContent = "· 저장 실패";
-        saveStatus.style.color = "var(--danger-border)";
-      }
+        });
     }
 
     window.addEventListener("beforeunload", () => {
@@ -2694,8 +3096,9 @@
     });
 
     /* ================= 모드 전환 (카드 ↔ 퀴즈) ================= */
-    async function switchAppMode(mode) {
-      await flushPendingMemo();
+    function switchAppMode(mode) {
+      flushPendingMemo();
+      closeCardMoreMenu();
       currentAppMode = mode;
 
       document.querySelectorAll("#mode-segment .seg-btn").forEach(btn => {
@@ -2720,12 +3123,18 @@
     }
 
     /* ================= 퀴즈 엔진 ================= */
+    function getQuizPool() {
+      // 숨긴 단어 보기 중에는 퀴즈 풀에서 자동 제외
+      if (filterStatus === "hidden") return [];
+      return getFilteredPool().filter(c => !isCardHidden(c));
+    }
+
     function showQuizIntro() {
       quizIntroView.style.display = "flex";
       quizPlayView.style.display = "none";
       quizResultView.style.display = "none";
 
-      const pool = getFilteredPool();
+      const pool = getQuizPool();
       const ttsOk = hasTtsSupportForCurrentLang();
       const audioBtn = $("qmode-audio-meaning");
       audioBtn.disabled = !ttsOk;
@@ -2734,9 +3143,13 @@
         currentQuizMode = "mix";
       }
 
-      quizIntroSub.textContent = ttsOk
-        ? `현재 범위(${pool.length}개)에서 최대 ${quizQuestionCount}문제 출제`
-        : `현재 기기에 음성 TTS가 없어 발음 유형은 자동 제외됩니다 (${pool.length}개)`;
+      if (filterStatus === "hidden") {
+        quizIntroSub.textContent = "숨긴 단어 범위에서는 퀴즈를 풀 수 없습니다. 다른 학습 범위를 선택해 주세요.";
+      } else {
+        quizIntroSub.textContent = ttsOk
+          ? `현재 범위(${pool.length}개)에서 최대 ${quizQuestionCount}문제 출제`
+          : `현재 기기에 음성 TTS가 없어 발음 유형은 자동 제외됩니다 (${pool.length}개)`;
+      }
 
       document.querySelectorAll(".quiz-mode-card").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.qmode === currentQuizMode);
@@ -2747,7 +3160,7 @@
     }
 
     function startQuiz(retryWrongOnly = false) {
-      const pool = retryWrongOnly ? [...quizWrongCards] : getFilteredPool();
+      const pool = retryWrongOnly ? [...quizWrongCards] : getQuizPool();
       if (pool.length === 0) {
         showToast("출제할 단어가 없습니다.");
         return;
@@ -2818,10 +3231,10 @@
         playTTS(cur.word);
       }
 
-      // 보기 4개 생성 (같은 유형 우선 -> 부족 시 전체 풀 보충)
-      let wrongPool = getFilteredPool().filter(c => String(c.id) !== String(cur.id));
+      // 보기 4개 생성 (같은 유형 우선 -> 부족 시 숨기지 않은 전체 풀 보충)
+      let wrongPool = getQuizPool().filter(c => String(c.id) !== String(cur.id));
       if (wrongPool.length < 3) {
-        const extra = allCards.filter(c => String(c.id) !== String(cur.id) && !wrongPool.some(w => String(w.id) === String(c.id)));
+        const extra = allCards.filter(c => !isCardHidden(c) && String(c.id) !== String(cur.id) && !wrongPool.some(w => String(w.id) === String(c.id)));
         wrongPool = wrongPool.concat(extra);
       }
       const options = shuffleArray([cur, ...shuffleArray(wrongPool).slice(0, 3)]);
@@ -2962,6 +3375,12 @@
         category: filterCategory
       };
 
+      const hiddenCnt = countHiddenCards();
+      const hiddenChip = $("status-chip-hidden");
+      if (hiddenChip) {
+        hiddenChip.textContent = hiddenCnt > 0 ? `숨긴 단어 (${hiddenCnt})` : "숨긴 단어";
+      }
+
       const syncDraftUI = () => {
         document.querySelectorAll("#status-chips .choice-chip").forEach(b => b.classList.toggle("active", b.dataset.status === draftFilter.status));
         document.querySelectorAll("#type-chips .choice-chip").forEach(b => b.classList.toggle("active", b.dataset.type === draftFilter.type));
@@ -3020,17 +3439,19 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "search-item";
+        const lvlBadgeText = isCardHidden(c) ? "숨김" : `Lv.${Number(c.level || 0)}`;
+        const lvlBadgeStyle = isCardHidden(c) ? ` style="color:var(--danger-text);"` : "";
         btn.innerHTML = `
           <div>
             <div class="search-item-word">${escapeHtml(c.word)} <span style="font-weight:500;font-size:12px;color:var(--text-muted);">${escapeHtml(c.reading || "")}</span></div>
             <div class="search-item-sub">${escapeHtml(c.meaning)}</div>
           </div>
-          <span class="search-item-lvl">Lv.${Number(c.level || 0)}</span>
+          <span class="search-item-lvl"${lvlBadgeStyle}>${lvlBadgeText}</span>
         `;
-        btn.addEventListener("click", async () => {
-          await flushPendingMemo();
+        btn.addEventListener("click", () => {
+          flushPendingMemo();
           closeModal("search-modal");
-          if (currentAppMode === "quiz") await switchAppMode("card");
+          if (currentAppMode === "quiz") switchAppMode("card");
           const existingIdx = sessionCards.findIndex(s => String(s.id) === String(c.id));
           if (existingIdx >= 0) {
             currentIndex = existingIdx;
@@ -3099,8 +3520,8 @@
       openAuthOverlay();
     });
 
-    $("apply-filter-btn").addEventListener("click", async () => {
-      await flushPendingMemo();
+    $("apply-filter-btn").addEventListener("click", () => {
+      flushPendingMemo();
       filterStatus = draftFilter.status;
       filterType = draftFilter.type;
       filterCategory = draftFilter.category;
@@ -3127,12 +3548,13 @@
         currentStartFace = btn.dataset.face;
         saveLangPrefs(currentLang);
         faceSegment.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        closeCardMoreMenu();
         cardEl.classList.toggle("is-flipped", currentStartFace === "back");
       });
     });
 
-    newSessionBtn.addEventListener("click", async () => {
-      await flushPendingMemo();
+    newSessionBtn.addEventListener("click", () => {
+      flushPendingMemo();
       const prevFirstId = sessionCards[0] ? String(sessionCards[0].id) : null;
       buildSession(prevFirstId);
       currentIndex = 0;
@@ -3143,6 +3565,10 @@
     cardScene.addEventListener("click", (e) => {
       if (currentAppMode === "quiz" || sessionCards.length === 0) return;
       if (e.target.closest("#tts-btn, #memo-section, #reading-box, #proficiency-bar, #example-box")) return;
+      if (cardMorePopover.classList.contains("open")) {
+        closeCardMoreMenu();
+        return;
+      }
       cardEl.classList.toggle("is-flipped");
     });
 
@@ -3176,13 +3602,34 @@
     document.querySelectorAll(".prof-btn").forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        closeCardMoreMenu();
         setCardLevel(Number(btn.dataset.level));
       });
     });
 
-    $("reset-level-btn").addEventListener("click", (e) => {
+    cardMoreBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      toggleCardMoreMenu();
+    });
+
+    menuResetLevel.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCardMoreMenu();
       setCardLevel(0);
+    });
+
+    menuToggleHide.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cur = sessionCards[currentIndex];
+      if (!cur) return;
+      if (isCardHidden(cur)) restoreCurrentCard();
+      else hideCurrentCard();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (cardMorePopover.classList.contains("open") && !e.target.closest("#card-more-wrap")) {
+        closeCardMoreMenu();
+      }
     });
 
     document.querySelectorAll(".rate-btn").forEach(btn => {
@@ -3201,25 +3648,25 @@
       memoTimer = setTimeout(flushPendingMemo, 800);
     });
 
-    prevBtn.addEventListener("click", async () => {
+    prevBtn.addEventListener("click", () => {
       if (currentIndex > 0) {
-        await flushPendingMemo();
+        flushPendingMemo();
         currentIndex--;
         renderCard(currentIndex);
       }
     });
 
-    homeBtn.addEventListener("click", async () => {
+    homeBtn.addEventListener("click", () => {
       if (currentIndex > 0) {
-        await flushPendingMemo();
+        flushPendingMemo();
         currentIndex = 0;
         renderCard(0);
       }
     });
 
-    nextBtn.addEventListener("click", async () => {
+    nextBtn.addEventListener("click", () => {
       if (currentIndex < sessionCards.length - 1) {
-        await flushPendingMemo();
+        flushPendingMemo();
         currentIndex++;
         renderCard(currentIndex);
       }
@@ -3239,7 +3686,7 @@
     $("res-back-btn").addEventListener("click", () => switchAppMode("card"));
 
     /* ================= PC 키보드 단축키 ================= */
-    document.addEventListener("keydown", async (e) => {
+    document.addEventListener("keydown", (e) => {
       const tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       if (authOverlay.classList.contains("open")) return;
@@ -3247,26 +3694,31 @@
         if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
         return;
       }
+      if (e.key === "Escape" && cardMorePopover.classList.contains("open")) {
+        closeCardMoreMenu();
+        return;
+      }
       if (currentAppMode !== "card" || sessionCards.length === 0) return;
 
       if (e.code === "Space") {
         e.preventDefault();
+        closeCardMoreMenu();
         cardEl.classList.toggle("is-flipped");
       } else if (e.key === "ArrowRight") {
         if (currentIndex < sessionCards.length - 1) {
-          await flushPendingMemo();
+          flushPendingMemo();
           currentIndex++;
           renderCard(currentIndex);
         }
       } else if (e.key === "ArrowLeft") {
         if (currentIndex > 0) {
-          await flushPendingMemo();
+          flushPendingMemo();
           currentIndex--;
           renderCard(currentIndex);
         }
       } else if (e.key === "Home") {
         if (currentIndex > 0) {
-          await flushPendingMemo();
+          flushPendingMemo();
           currentIndex = 0;
           renderCard(0);
         }
