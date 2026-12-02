@@ -22,13 +22,13 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 ---
 
 ## 3. 진행 요약 (TW + ES 공용 일러스트 기준)
-* **완료**: **39장** (`white_rice`, `apple`, `menu`, `water`, `egg`, `fried_egg`, `chopsticks`, `cup`, `straw`, `waiter`, `spoon`, `bowl`, `beef_noodle_soup`, `beef_tripe_noodle`, `braised_pork_dry_noodle`, `sesame_paste_noodle`, `boiled_dumpling`, `dumpling_soup`, `beef_soup`, `beef_tripe_soup`, `wide_noodle`, `thin_noodle`, `soup`, `pork`, `chicken`, `lamb`, `oyster`, `tofu`, `cilantro`, `fried_rice`, `sauce_rice_bowl`, `wonton`, `xiaolongbao`, `gua_bao`, `pork_ribs`, `braised_pork_rice`, `chicken_rice`, `blanched_greens`, `meatball_soup`)
-* **남은 생성 대상**: **83장** (`TW` 42장 + `ES` 신규 41장)
+* **완료**: **46장** (`white_rice`, `apple`, `menu`, `water`, `egg`, `fried_egg`, `chopsticks`, `cup`, `straw`, `waiter`, `spoon`, `bowl`, `beef_noodle_soup`, `beef_tripe_noodle`, `braised_pork_dry_noodle`, `sesame_paste_noodle`, `boiled_dumpling`, `dumpling_soup`, `beef_soup`, `beef_tripe_soup`, `wide_noodle`, `thin_noodle`, `soup`, `pork`, `chicken`, `lamb`, `oyster`, `tofu`, `cilantro`, `fried_rice`, `sauce_rice_bowl`, `wonton`, `xiaolongbao`, `gua_bao`, `pork_ribs`, `braised_pork_rice`, `chicken_rice`, `blanched_greens`, `meatball_soup`, `fishball_soup`, `braised_egg`, `egg_crepe`, `radish_cake`, `bubble_tea`, `oyster_omelette`, `fried_chicken_cutlet`)
+* **남은 생성 대상**: **76장** (`TW` 35장 + `ES` 신규 41장)
 * **제외 (텍스트 카드 유지)**: `TW` 동사·형용사·조리법 13개, `ES` 동사·조리·주문 표현 10개(`reservar`, `asar`, `freír`, `a la plancha`, `hervir`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`)
 
 ---
 
-## 4. 완료된 이미지 (39장)
+## 4. 완료된 이미지 (46장)
 - [x] `tw_0001` | `apple.jpg` | 蘋果 (사과) *(TW·ES 공용)*
 - [x] `tw_0002` | `egg.jpg` | 雞蛋 (달걀) *(TW·ES 공용)*
 - [x] `tw_0003` | `fried_egg.jpg` | 荷包蛋 (달걀 프라이) *(TW·ES 공용)*
@@ -58,7 +58,7 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 - [x] `tw_0036` | `wonton.jpg` | 餛飩 (완탕)
 - [x] `tw_0037` | `xiaolongbao.jpg` | 小籠包 (딤섬/샤오롱바오)
 - [x] `tw_0038` | `gua_bao.jpg` | 刈包 (대만식 버거)
-- [x] `tw_0039` | `pork_ribs.jpg` | 排骨 (돼지갈비/뼈 튀김) *(⚠️ 재생성 예정 — 돈까스 형태 대신 뼈가 드러난 한입 크기 돼지갈비 튀김으로 교체)*
+- [x] `tw_0039` | `pork_ribs.jpg` | 排骨 (돼지갈비/뼈 튀김) *(재생성 완료)*
 - [x] `tw_0042` | `spoon.jpg` | 湯匙 (숟가락) *(TW·ES 공용)*
 - [x] `tw_0043` | `bowl.jpg` | 碗 (밥공기/그릇)
 - [x] `tw_0044` | `cup.jpg` | 杯子 (컵)
@@ -68,24 +68,21 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 - [x] `tw_0050` | `chicken_rice.jpg` | 雞肉飯 (닭고기 덮밥)
 - [x] `tw_0051` | `blanched_greens.jpg` | 燙青菜 (데친 채소 반찬)
 - [x] `tw_0052` | `meatball_soup.jpg` | 貢丸湯 (미트볼국)
+- [x] `tw_0053` | `fishball_soup.jpg` | 魚丸湯 (어묵국)
+- [x] `tw_0054` | `braised_egg.jpg` | 滷蛋 (간장달걀조림)
+- [x] `tw_0057` | `egg_crepe.jpg` | 蛋餅 (달걀 전병)
+- [x] `tw_0058` | `radish_cake.jpg` | 蘿蔔糕 (무떡)
+- [x] `tw_0059` | `bubble_tea.jpg` | 珍珠奶茶 (버블티)
+- [x] `tw_0060` | `oyster_omelette.jpg` | 蚵仔煎 (대만식 굴 오믈렛)
+- [x] `tw_0061` | `fried_chicken_cutlet.jpg` | 雞排 (대만식 닭튀김)
 
 ---
 
-## 5. 남은 생성 체크리스트 (83장 + 재생성 1장)
+## 5. 남은 생성 체크리스트 (76장)
 
-### 🔄 재생성 대기 (다음 배치 1순위 — 1장)
-- [ ] `tw_0039` | `pork_ribs` | 排骨 (돼지갈비/뼈 튀김) — **재생성**: 납작하게 썬 돈까스 형태가 아니라, **한입 크기로 토막 내어 짙은 적갈색으로 바삭하게 튀겨낸 대만식 돼지갈비 튀김(排骨酥/뼈 튀김) 덩어리들이 접시에 소복이 쌓인 구도**. 각 고기 조각마다 **짧게 잘린 둥근 갈비뼈 단면이 또렷하게 드러나야 하며**, 곁들임으로 초록 파슬리/채소와 얇게 썬 생마늘 조각, 작은 후추소금 종지가 옆에 놓임 (기존 지브리풍 과슈·소프트 잉크 화풍 및 하단 20% 어두운 나무 테이블 여백·무문자 원칙 그대로 유지)
-
-### 배치 5 (10장 — 국·조식·야시장 1)
-- [ ] `tw_0053` | `fishball_soup` | 魚丸湯 (어묵국) — 맑은 국물에 하얗고 둥근 대만식 생선완자(위완)와 파가 떠 있는 따뜻한 그릇
-- [ ] `tw_0054` | `braised_egg` | 滷蛋 (간장달걀조림) — 윤기 나는 짙은 갈색으로 간장에 푹 졸인 반으로 가른 삶은 달걀
+### 배치 5 잔여 (3장 — 조식·야시장 1)
 - [ ] `tw_0055` | `soy_milk` | 豆漿 (두유) — 김이 은은하게 피어오르는 크리미한 따뜻한 흰 두유가 담긴 대만 조식집 그릇/컵
 - [ ] `tw_0056` | `fried_dough_stick` | 油條 (중국식 튀김빵) — 바삭하고 길쭉하게 노릇노릇 튀겨낸 대만식 유탸오 2~3개
-- [ ] `tw_0057` | `egg_crepe` | 蛋餅 (달걀 전병) — 노릇하게 부쳐 돌돌 말아 한입 크기로 썰어낸 대만 조식 단빙과 간장 소스
-- [ ] `tw_0058` | `radish_cake` | 蘿蔔糕 (무떡) — 겉면이 노릇노릇 바삭하게 구워진 사각형 흰 무떡(뤄보가오) 몇 조각과 디핑 소스
-- [ ] `tw_0059` | `bubble_tea` | 珍珠奶茶 (버블티) — 투명 컵 바닥에 쫀득한 검은 타피오카 펄이 깔리고 크리미한 밀크티와 굵은 빨대가 꽂힌 대만 버블티
-- [ ] `tw_0060` | `oyster_omelette` | 蚵仔煎 (대만식 굴 오믈렛) — 쫀득한 전분·계란·굴·청경채 위에 붉은빛 달콤새콤한 대만 특제 소스가 뿌려진 어아젠
-- [ ] `tw_0061` | `fried_chicken_cutlet` | 雞排 (대만식 닭튀김) — 사람 얼굴만 하게 큼직하고 바삭하게 튀겨 후추·고춧가루를 뿌린 대만 야시장 지파이
 - [ ] `tw_0062` | `scallion_pancake` | 蔥抓餅 (대만식 파전병) — 겹겹이 바삭하게 찢어지는 결이 살아있고 초록 파가 송송 박힌 황금빛 충좌빙
 
 ### 배치 6 (10장 — 야시장 간식 2)
