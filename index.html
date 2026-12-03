@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#faf8f5">
-  <title>플래시카드 V3.0.6</title>
+  <title>플래시카드 V3.0.7</title>
   <style>
     :root {
       --bg-page: #faf8f5;
@@ -788,6 +788,50 @@
       border-color: var(--accent);
     }
 
+    .memo-open-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 3px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    .memo-open-icon { font-size: 12px; flex-shrink: 0; }
+
+    .memo-preview {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .memo-preview.is-empty { color: var(--text-muted); }
+
+    .memo-header { gap: 8px; margin-bottom: 0; }
+
+    .memo-sheet-word {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: -6px;
+    }
+
+    .memo-sheet .memo-input { height: 150px; padding: 10px 12px; font-size: 14px; }
+
+    .memo-sheet .save-status { margin-left: 4px; }
+
     .memo-input {
       width: 100%;
       height: 82px;
@@ -1393,7 +1437,7 @@
       .card-scene { height: min(360px, calc(100dvh - 148px)); min-height: 270px; }
       .card-back { padding: 10px 12px; gap: 5px; }
       .word-text { font-size: 24px; }
-      .memo-input { height: 50px; font-size: 12px; }
+      .memo-sheet .memo-input { height: 90px; font-size: 13px; }
       .nav-btn { padding: 9px; }
       .btn-home { width: 38px; height: 38px; }
     }
@@ -1411,7 +1455,7 @@
   <!-- PIN 잠금 / 초기 연결 화면 -->
   <div id="auth-overlay" class="auth-overlay">
     <div class="auth-card">
-      <span class="auth-badge">Flashcard V3.0.6</span>
+      <span class="auth-badge">Flashcard V3.0.7</span>
       <div>
         <div class="auth-title">내 단어장 잠금 해제</div>
         <div class="auth-desc">처음 1회만 연결 정보와 PIN을 입력하면 이 기기에 안전하게 기억됩니다.</div>
@@ -1557,16 +1601,15 @@
 
           <div class="memo-section" id="memo-section">
             <div class="memo-header">
-              <div class="memo-title-group">
-                <label for="memo-input">내 메모</label>
-                <span class="save-status" id="save-status"></span>
-              </div>
+              <button type="button" class="memo-open-btn" id="memo-open-btn" aria-haspopup="dialog">
+                <span class="memo-open-icon">📝</span>
+                <span class="memo-preview is-empty" id="memo-preview">+ 메모 추가</span>
+              </button>
               <div class="speech-rate-group" id="speech-rate-group">
                 <button type="button" class="rate-btn active" data-rate="0.8">0.8x</button>
                 <button type="button" class="rate-btn" data-rate="1.0">1.0x</button>
               </div>
             </div>
-            <textarea id="memo-input" class="memo-input" placeholder="발음 팁, 예문, 메모를 적어보세요..."></textarea>
           </div>
         </div>
       </div>
@@ -1632,6 +1675,19 @@
     </div>
   </div>
 
+  <!-- 메모 바텀시트 -->
+  <div id="memo-modal" class="modal-backdrop">
+    <div class="modal-sheet memo-sheet" role="dialog" aria-label="내 메모">
+      <div class="modal-header">
+        <span class="modal-title">내 메모 <span class="save-status" id="save-status"></span></span>
+        <button type="button" class="modal-close-btn" data-close="memo-modal">✕</button>
+      </div>
+      <div class="memo-sheet-word" id="memo-sheet-word"></div>
+      <textarea id="memo-input" class="memo-input" placeholder="발음 팁, 예문, 메모를 적어보세요..."></textarea>
+      <button type="button" id="memo-done-btn" class="primary-cta">완료</button>
+    </div>
+  </div>
+
   <!-- 학습 범위 필터 바텀시트 -->
   <div id="filter-modal" class="modal-backdrop">
     <div class="modal-sheet">
@@ -1685,7 +1741,7 @@
   <div id="settings-modal" class="modal-backdrop centered">
     <div class="modal-sheet">
       <div class="modal-header">
-        <span class="modal-title">설정 · Flashcard V3.0.6</span>
+        <span class="modal-title">설정 · Flashcard V3.0.7</span>
         <button type="button" class="modal-close-btn" data-close="settings-modal">✕</button>
       </div>
 
@@ -1714,9 +1770,9 @@
 
   <script>
     /* =========================================================================
-       Flashcard V3.0.6 — 통합 다국어·경량 SRS·이미지 프리로드·단어 숨김 지원
+       Flashcard V3.0.7 — 통합 다국어·경량 SRS·이미지 프리로드·단어 숨김 지원
        ========================================================================= */
-    const APP_VERSION = "3.0.6";
+    const APP_VERSION = "3.0.7";
     // GAS 웹앱 배포 후 URL을 여기에 넣어두면 새 기기에서 PIN만 입력하면 됩니다.
     // 비워두면 첫 접속 화면에서 URL + PIN을 함께 입력받아 기기에 저장합니다.
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzF1Oe5lEoo-sLksVfMD7kvj6ChcGeZHAxcD6ie0KIHIGtv23tcHOKCuGR6QagpPopU/exec";
@@ -1852,6 +1908,8 @@
     const exampleKoText = $("example-ko-text");
     const exampleKoHint = $("example-ko-hint");
     const memoInput = $("memo-input");
+    const memoPreview = $("memo-preview");
+    const memoOpenBtn = $("memo-open-btn");
     const saveStatus = $("save-status");
     const cardMoreBtn = $("card-more-btn");
     const cardMorePopover = $("card-more-popover");
@@ -2861,6 +2919,7 @@
 
       memoInput.value = data.memo || "";
       saveStatus.textContent = "";
+      updateMemoPreview();
 
       updateLevelUI(Number(data.level || 0));
       counterText.textContent = `${index + 1} / ${sessionCards.length}`;
@@ -3346,8 +3405,47 @@
     }
 
     /* ================= 모달 렌더링 (언어 / 필터 / 검색 / 설정) ================= */
-    function openModal(id) { $(id).classList.add("open"); }
-    function closeModal(id) { $(id).classList.remove("open"); }
+    function openModal(id) {
+      $(id).classList.add("open");
+      if (id === "memo-modal") syncMemoSheetViewport();
+    }
+    function closeModal(id) {
+      const el = $(id);
+      if (!el.classList.contains("open")) return;
+      el.classList.remove("open");
+      if (id === "memo-modal") {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        flushPendingMemo();
+        updateMemoPreview();
+      }
+    }
+
+    /* ================= 메모 바텀시트 ================= */
+    function updateMemoPreview() {
+      const text = (memoInput.value || "").replace(/\s+/g, " ").trim();
+      memoPreview.textContent = text || "+ 메모 추가";
+      memoPreview.classList.toggle("is-empty", !text);
+    }
+
+    function openMemoSheet() {
+      const cur = sessionCards[currentIndex];
+      if (!cur) return;
+      $("memo-sheet-word").textContent = cur.word || "";
+      openModal("memo-modal");
+      setTimeout(() => memoInput.focus(), 120);
+    }
+
+    // 모바일 키보드가 올라오면 시트가 가려지지 않도록 visualViewport 기준 하단 여백 보정
+    function syncMemoSheetViewport() {
+      const bd = $("memo-modal");
+      if (!window.visualViewport || !bd.classList.contains("open")) {
+        bd.style.paddingBottom = "";
+        return;
+      }
+      const vv = window.visualViewport;
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      bd.style.paddingBottom = (12 + covered) + "px";
+    }
 
     function openLangModal() {
       const container = $("lang-list");
@@ -3536,7 +3634,7 @@
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
     document.querySelectorAll(".modal-backdrop").forEach(bd => {
-      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+      bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); });
     });
 
     modeSegment.querySelectorAll(".seg-btn").forEach(btn => {
@@ -3642,11 +3740,22 @@
     });
 
     memoInput.addEventListener("input", () => {
+      updateMemoPreview();
       saveStatus.textContent = "· 입력 중...";
       saveStatus.style.color = "var(--text-muted)";
       clearTimeout(memoTimer);
       memoTimer = setTimeout(flushPendingMemo, 800);
     });
+
+    memoOpenBtn.addEventListener("click", (e) => { e.stopPropagation(); openMemoSheet(); });
+    $("memo-done-btn").addEventListener("click", () => closeModal("memo-modal"));
+    memoInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal("memo-modal");
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncMemoSheetViewport);
+      window.visualViewport.addEventListener("scroll", syncMemoSheetViewport);
+    }
 
     prevBtn.addEventListener("click", () => {
       if (currentIndex > 0) {
@@ -3691,7 +3800,7 @@
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       if (authOverlay.classList.contains("open")) return;
       if (document.querySelector(".modal-backdrop.open")) {
-        if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(m => closeModal(m.id));
         return;
       }
       if (e.key === "Escape" && cardMorePopover.classList.contains("open")) {
