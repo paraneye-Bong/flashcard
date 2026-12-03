@@ -24,7 +24,7 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 ---
 
 ## 3. 진행 요약 (TW + ES 공용 일러스트 기준)
-* **완료**: **127장 / 127장 (100% 완료 🎉)** — `TW`·공용 85장 + `ES` 42장
+* **완료**: **146장 / 146장 (100% 완료 🎉)** — `TW`·공용 85장 + `ES` 61장
 * **남은 생성 대상**: **0장** (`TW` 0장 / `ES` 0장)
 * **제외 (텍스트 카드 유지)**: `TW` 동사·형용사·추상 표현 9개, `ES` 동사·형용사·주문 표현 6개(`reservar`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`)
 
@@ -158,11 +158,30 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 - [x] `tw_0027` | `pan_grill.jpg` | 煎 (구이) *(TW·ES `a la plancha` 공용 · ComfyUI)*
 - [x] `tw_0028` | `charcoal_grill.jpg` | 烤 (직화구이) *(TW·ES `asar` 공용 · ComfyUI)*
 - [x] `es_boil` | `boil.jpg` | hervir (삶다/끓이다) *(ES 전용 · ComfyUI)*
+- [x] `es_0066` | `gambas_al_ajillo.jpg` | las gambas al ajillo (감바스 알 아히요) *(ComfyUI)*
+- [x] `es_0067` | `fideua.jpg` | la fideuà (피데우아) *(ComfyUI)*
+- [x] `es_0068` | `salmorejo.jpg` | el salmorejo (살모레호) *(ComfyUI)*
+- [x] `es_0069` | `albondigas.jpg` | las albóndigas (미트볼) *(ComfyUI)*
+- [x] `es_0070` | `rabo_de_toro.jpg` | el rabo de toro (소꼬리 스튜) *(ComfyUI)*
+- [x] `es_0071` | `cochinillo_asado.jpg` | el cochinillo asado (새끼돼지 통구이) *(ComfyUI)*
+- [x] `es_0072` | `pimientos_de_padron.jpg` | los pimientos de Padrón (파드론 고추 튀김) *(ComfyUI)*
+- [x] `es_0073` | `pollo_asado.jpg` | el pollo asado (로스트 치킨·통닭 구이) *(ComfyUI)*
+- [x] `es_0074` | `chicken_wings.jpg` | las alitas de pollo (닭날개 구이·튀김) *(ComfyUI)*
+- [x] `es_0076` | `bacalao.jpg` | el bacalao (대구 요리) *(ComfyUI)*
+- [x] `es_0077` | `mussels.jpg` | los mejillones (홍합 요리) *(ComfyUI)*
+- [x] `es_0078` | `empanadas.jpg` | las empanadas (엠파나다) *(ComfyUI)*
+- [x] `es_0079` | `huevos_rotos.jpg` | los huevos rotos (우에보스 로토스) *(ComfyUI)*
+- [x] `es_0080` | `pisto.jpg` | el pisto (피스토) *(ComfyUI)*
+- [x] `es_0081` | `fabada.jpg` | la fabada asturiana (파바다) *(ComfyUI)*
+- [x] `es_0082` | `arroz_negro.jpg` | el arroz negro (먹물 파에야) *(ComfyUI)*
+- [x] `es_0083` | `pan_con_tomate.jpg` | la tostada con tomate (토마토 토스트) *(ComfyUI)*
+- [x] `es_0084` | `sandwich.jpg` | el sándwich (식빵 샌드위치) *(ComfyUI)*
+- [x] `es_0085` | `boquerones.jpg` | los boquerones (보케로네스) *(ComfyUI)*
 
 ---
 
 ## 5. 남은 생성 체크리스트 (0장 — 전체 완료)
-*(현재 등록된 `TW`·`ES` 단어의 이미지 생성 대상 127장 모두 완료. 신규 단어 추가 시 아래에 이어서 누적 기록합니다.)*
+*(현재 등록된 `TW`·`ES` 단어의 이미지 생성 대상 146장 모두 완료. 신규 단어 추가 시 아래에 이어서 누적 기록합니다. 참고: `es_0075` `las costillas de cerdo`는 기존 `pork_ribs.jpg` 재사용)*
 
 ---
 
