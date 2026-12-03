@@ -24,13 +24,13 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 ---
 
 ## 3. 진행 요약 (TW + ES 공용 일러스트 기준)
-* **완료**: **122장 / 122장 (100% 완료 🎉)** — `TW`·공용 81장 + `ES` 41장
+* **완료**: **127장 / 127장 (100% 완료 🎉)** — `TW`·공용 85장 + `ES` 42장
 * **남은 생성 대상**: **0장** (`TW` 0장 / `ES` 0장)
-* **제외 (텍스트 카드 유지)**: `TW` 동사·형용사·조리법 13개, `ES` 동사·조리·주문 표현 10개(`reservar`, `asar`, `freír`, `a la plancha`, `hervir`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`)
+* **제외 (텍스트 카드 유지)**: `TW` 동사·형용사·추상 표현 9개, `ES` 동사·형용사·주문 표현 6개(`reservar`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`)
 
 ---
 
-## 4. 완료된 이미지 (122장)
+## 4. 완료된 이미지 (127장)
 - [x] `tw_0001` | `apple.jpg` | 蘋果 (사과) *(TW·ES 공용)*
 - [x] `tw_0002` | `egg.jpg` | 雞蛋 (달걀) *(TW·ES 공용)*
 - [x] `tw_0003` | `fried_egg.jpg` | 荷包蛋 (달걀 프라이) *(TW·ES 공용)*
@@ -153,15 +153,20 @@ CRITICAL: Strictly NO text, NO letters, NO Chinese/Korean/English characters, NO
 - [x] `es_0062` | `sangria.jpg` | la sangría (상그리아)
 - [x] `es_0063` | `beer.jpg` | la cerveza (맥주)
 - [x] `es_0064` | `red_wine.jpg` | el vino tinto (레드 와인)
+- [x] `tw_0025` | `stir_fry.jpg` | 炒 (볶음) *(ComfyUI)*
+- [x] `tw_0026` | `deep_fry.jpg` | 炸 (튀김) *(TW·ES `freír` 공용 · ComfyUI)*
+- [x] `tw_0027` | `pan_grill.jpg` | 煎 (구이) *(TW·ES `a la plancha` 공용 · ComfyUI)*
+- [x] `tw_0028` | `charcoal_grill.jpg` | 烤 (직화구이) *(TW·ES `asar` 공용 · ComfyUI)*
+- [x] `es_boil` | `boil.jpg` | hervir (삶다/끓이다) *(ES 전용 · ComfyUI)*
 
 ---
 
 ## 5. 남은 생성 체크리스트 (0장 — 전체 완료)
-*(현재 등록된 `TW`·`ES` 단어의 이미지 생성 대상 122장 모두 완료. 신규 단어 추가 시 아래에 이어서 누적 기록합니다.)*
+*(현재 등록된 `TW`·`ES` 단어의 이미지 생성 대상 127장 모두 완료. 신규 단어 추가 시 아래에 이어서 누적 기록합니다.)*
 
 ---
 
-## 6. 제외된 텍스트 카드 목록 (13개 — 이미지 생성 안 함)
+## 6. 제외된 텍스트 카드 목록 (TW 9개 · ES 6개 — 이미지 생성 안 함)
 * `tw_0005` `點菜` (주문), `tw_0010` `辣` (맵다), `tw_0011` `結帳` (결제), `tw_0012` `打包` (남은 음식 포장)
-* `tw_0024` `乾` (비빔면), `tw_0025` `炒` (볶음), `tw_0026` `炸` (튀김), `tw_0027` `煎` (구이), `tw_0028` `烤` (직화구이)
-* `tw_0040` `內用` (매장에서 식사), `tw_0041` `外帶` (포장/테이크아웃), `tw_0047` `不辣` (안 매운맛), `tw_0048` `微辣` (약간 매운맛)
+* `tw_0024` `乾` (비빔면), `tw_0040` `內用` (매장에서 식사), `tw_0041` `外帶` (포장/테이크아웃), `tw_0047` `不辣` (안 매운맛), `tw_0048` `微辣` (약간 매운맛)
+* `ES`: `reservar`, `picante`, `la cuenta`, `pedir`, `pagar`, `para llevar`
